@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en" class="scroll-smooth">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+
+    <title>Anurag Mohanty — Senior Product Engineer | Java, Spring Boot &amp; AI Systems</title>
+    <meta
+      name="description"
+      content="Portfolio of Anurag Mohanty, Senior Product Engineer in Bhubaneswar, India. 4+ years architecting scalable Java & Spring Boot backends, Kafka event-driven microservices, and AI-integrated systems."
+    />
+    <meta name="author" content="Anurag Mohanty" />
+    <meta name="theme-color" content="#FF6B2B" />
+
+    <!-- Open Graph / Social Sharing -->
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Anurag Mohanty — Senior Product Engineer" />
+    <meta
+      property="og:description"
+      content="Backend systems, microservices, database optimization, and applied AI workflows. Built with Java 8+, Spring Boot, Apache Kafka, Redis, and Spring AI."
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Anurag Mohanty — Senior Product Engineer" />
+    <meta
+      name="twitter:description"
+      content="4+ years architecting scalable backend systems, distributed microservices, and AI-assisted workflows."
+    />
+
+    <!-- Google Fonts: PT Sans (display) & DM Sans (body) matching reference typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&family=PT+Sans:ital,wght@0,400;0,700;1,400&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Prevent theme flash before React hydrates -->
+    <script>
+      (function () {
+        try {
+          var stored = localStorage.getItem('theme');
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          if (stored === 'dark' || (!stored && prefersDark)) {
+            document.documentElement.classList.add('dark');
+          }
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body class="bg-white dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 antialiased">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
