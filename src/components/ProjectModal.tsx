@@ -1,6 +1,7 @@
-import { Fragment, useEffect } from 'react'
-import { ArrowRight, X } from 'lucide-react'
+import { useEffect } from 'react'
+import { X } from 'lucide-react'
 import type { ProjectItem } from '../data/portfolio'
+import { ProjectDiagram } from './ProjectDiagram'
 
 interface ProjectModalProps {
   project: ProjectItem | null
@@ -51,16 +52,8 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
         </button>
 
         <div className="relative overflow-y-auto flex-1">
-          <div className="relative h-52 sm:h-60 overflow-hidden bg-zinc-100 dark:bg-zinc-800">
-            <img
-              src={project.image}
-              alt={project.imageAlt}
-              className="w-full h-full object-cover dark:brightness-[0.82] dark:contrast-[1.06]"
-            />
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-0 hidden dark:block bg-zinc-950/10"
-            />
+          <div className="relative">
+            <ProjectDiagram project={project} variant="modal" />
           </div>
 
           <div className="p-6 sm:p-9 pb-10">
@@ -69,12 +62,12 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
                 {project.category}
               </span>
               {project.context && (
-                <span className="text-xs text-zinc-500 dark:text-zinc-400">
+                <span className="font-mono text-xs text-zinc-500 dark:text-zinc-400">
                   {project.context}
                 </span>
               )}
               {project.metric && (
-                <span className="text-xs font-medium text-zinc-700 dark:text-zinc-300 bg-zinc-100 dark:bg-zinc-800 px-2.5 py-1 rounded-full">
+                <span className="font-mono text-xs font-medium text-zinc-700 dark:text-zinc-300 bg-zinc-100 dark:bg-zinc-800 px-2.5 py-1 rounded-full">
                   {project.metric}
                 </span>
               )}
@@ -94,35 +87,8 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
               {project.summary}
             </p>
 
-            {/* Verified 3-stage system flow */}
             <div className="mt-7 pt-6 border-t border-zinc-100 dark:border-zinc-800">
-              <h4 className="text-xs font-medium uppercase tracking-widest text-zinc-400 dark:text-zinc-500 mb-3.5">
-                System Flow
-              </h4>
-              <div className="grid grid-cols-1 sm:grid-cols-[1fr_auto_1fr_auto_1fr] items-stretch gap-2 sm:gap-2.5">
-                {project.architectureFlow.map((node, index) => (
-                  <Fragment key={node}>
-                    <div className="w-full h-full flex flex-col justify-center px-3.5 py-2.5 rounded-xl bg-zinc-50 dark:bg-zinc-800/80 border border-zinc-200/80 dark:border-zinc-700 text-center">
-                      <span className="block text-[10px] font-medium uppercase tracking-wider text-accent mb-0.5">
-                        0{index + 1}
-                      </span>
-                      <span className="block text-xs font-medium text-zinc-800 dark:text-zinc-200 leading-snug">
-                        {node}
-                      </span>
-                    </div>
-                    {index < project.architectureFlow.length - 1 && (
-                      <ArrowRight
-                        aria-hidden="true"
-                        className="w-4 h-4 text-zinc-400 dark:text-zinc-500 shrink-0 rotate-90 sm:rotate-0 self-center justify-self-center"
-                      />
-                    )}
-                  </Fragment>
-                ))}
-              </div>
-            </div>
-
-            <div className="mt-7 pt-6 border-t border-zinc-100 dark:border-zinc-800">
-              <h4 className="text-xs font-medium uppercase tracking-widest text-zinc-400 dark:text-zinc-500 mb-3.5">
+              <h4 className="font-mono text-xs font-medium uppercase tracking-widest text-zinc-400 dark:text-zinc-500 mb-3.5">
                 Key Contributions &amp; Capabilities
               </h4>
               <ul className="space-y-2.5 text-sm text-zinc-700 dark:text-zinc-300">
@@ -136,14 +102,14 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
             </div>
 
             <div className="mt-7 pt-6 border-t border-zinc-100 dark:border-zinc-800">
-              <h4 className="text-xs font-medium uppercase tracking-widest text-zinc-400 dark:text-zinc-500 mb-3">
+              <h4 className="font-mono text-xs font-medium uppercase tracking-widest text-zinc-400 dark:text-zinc-500 mb-3">
                 Technologies &amp; Patterns
               </h4>
               <div className="flex flex-wrap gap-2">
                 {project.stack.map((tech) => (
                   <span
                     key={tech}
-                    className="text-xs font-medium px-3 py-1.5 rounded-full bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 border border-zinc-200 dark:border-zinc-700"
+                    className="font-mono text-xs font-medium px-3 py-1.5 rounded-full bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 border border-zinc-200 dark:border-zinc-700"
                   >
                     {tech}
                   </span>
@@ -153,7 +119,6 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
           </div>
         </div>
 
-        {/* Subtle bottom scroll fade affordance */}
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-x-0 bottom-0 h-8 bg-gradient-to-t from-white dark:from-zinc-900 to-transparent"

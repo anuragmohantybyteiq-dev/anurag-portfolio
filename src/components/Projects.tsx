@@ -6,6 +6,7 @@ import {
   type ProjectCategory,
   type ProjectItem,
 } from '../data/portfolio'
+import { ProjectDiagram } from './ProjectDiagram'
 import { SpotlightCard } from './reactbits'
 
 interface ProjectsProps {
@@ -41,11 +42,11 @@ export function Projects({ onSelectProject }: ProjectsProps) {
       <div className="max-w-6xl mx-auto px-6">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10 reveal">
           <div>
-            <p className="text-xs font-medium text-accent uppercase tracking-widest mb-3">
-              Portfolio
+            <p className="font-mono text-xs font-medium text-accent uppercase tracking-widest mb-3">
+              Systems &amp; Blueprints
             </p>
             <h2 className="font-display font-bold text-4xl md:text-5xl leading-tight tracking-tight text-zinc-900 dark:text-white">
-              Selected work
+              Selected architectures
             </h2>
           </div>
 
@@ -79,12 +80,17 @@ export function Projects({ onSelectProject }: ProjectsProps) {
 
         {showAsymmetricLayout ? (
           <div className="space-y-6">
-            {/* Top asymmetric row mirroring the reference folio-tailwind grid */}
             <div className="grid md:grid-cols-2 gap-6">
               {/* Featured tall left card */}
               <SpotlightCard
                 as="article"
                 id={`project-card-${filtered[0].id}`}
+                spotlightColor="#FF6B2B"
+                intensity={0.07}
+                borderGlow={0.35}
+                spotlightSize={320}
+                softness={0.75}
+                proximity={48}
                 onClick={() => onSelectProject(filtered[0])}
                 onKeyDown={(e) => {
                   if (e.key === 'Enter' || e.key === ' ') {
@@ -95,24 +101,10 @@ export function Projects({ onSelectProject }: ProjectsProps) {
                 tabIndex={0}
                 role="button"
                 aria-label={`View details for ${filtered[0].title}`}
-                spotlightColor="#FF6B2B"
-                intensity={0.07}
-                borderGlow={0.35}
-                spotlightSize={280}
-                softness={0.75}
-                proximity={48}
-                className="card-h group md:row-span-2 bg-zinc-100 dark:bg-zinc-900 border border-zinc-100 dark:border-zinc-700/80 hover:border-accent rounded-2xl flex flex-col cursor-pointer"
+                className="card-h group md:row-span-2 bg-zinc-100/80 dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-700/80 hover:border-accent rounded-2xl overflow-hidden flex flex-col cursor-pointer"
               >
-                <div className="relative h-64 md:h-80 lg:h-96 overflow-hidden bg-zinc-200 dark:bg-zinc-800">
-                  <img
-                    src={filtered[0].image}
-                    alt={filtered[0].imageAlt}
-                    className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.03] dark:brightness-[0.82] dark:contrast-[1.06]"
-                  />
-                  <div
-                    aria-hidden="true"
-                    className="pointer-events-none absolute inset-0 hidden dark:block bg-zinc-950/10"
-                  />
+                <div className="min-h-[300px] md:min-h-[360px]">
+                  <ProjectDiagram project={filtered[0]} variant="featured" />
                 </div>
                 <div className="p-7 flex flex-col flex-1">
                   <div className="flex flex-wrap gap-2 mb-4">
@@ -124,7 +116,7 @@ export function Projects({ onSelectProject }: ProjectsProps) {
                     {filtered[0].title}
                   </h3>
                   {filtered[0].context && (
-                    <p className="text-xs font-medium text-zinc-500 dark:text-zinc-400 mt-1">
+                    <p className="font-mono text-[11px] font-medium text-zinc-500 dark:text-zinc-400 mt-1">
                       {filtered[0].context}
                     </p>
                   )}
@@ -141,7 +133,7 @@ export function Projects({ onSelectProject }: ProjectsProps) {
                   </ul>
                   <div className="mt-7 pt-5 border-t border-zinc-200/80 dark:border-zinc-800 flex items-center justify-between">
                     <span className="nl text-sm font-medium text-zinc-900 dark:text-white group-hover:text-accent transition-colors">
-                      View architecture details
+                      Inspect architecture
                       <ArrowRight className="w-4 h-4" />
                     </span>
                   </div>
@@ -154,6 +146,12 @@ export function Projects({ onSelectProject }: ProjectsProps) {
                   key={project.id}
                   as="article"
                   id={`project-card-${project.id}`}
+                  spotlightColor="#FF6B2B"
+                  intensity={0.07}
+                  borderGlow={0.35}
+                  spotlightSize={280}
+                  softness={0.75}
+                  proximity={48}
                   onClick={() => onSelectProject(project)}
                   onKeyDown={(e) => {
                     if (e.key === 'Enter' || e.key === ' ') {
@@ -164,24 +162,10 @@ export function Projects({ onSelectProject }: ProjectsProps) {
                   tabIndex={0}
                   role="button"
                   aria-label={`View details for ${project.title}`}
-                  spotlightColor="#FF6B2B"
-                  intensity={0.07}
-                  borderGlow={0.35}
-                  spotlightSize={280}
-                  softness={0.75}
-                  proximity={48}
-                  className="card-h group bg-zinc-100 dark:bg-zinc-900 border border-zinc-100 dark:border-zinc-700/80 hover:border-accent rounded-2xl flex flex-col cursor-pointer"
+                  className="card-h group bg-zinc-100/80 dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-700/80 hover:border-accent rounded-2xl overflow-hidden flex flex-col cursor-pointer"
                 >
-                  <div className="relative h-48 overflow-hidden bg-zinc-200 dark:bg-zinc-800">
-                    <img
-                      src={project.image}
-                      alt={project.imageAlt}
-                      className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.03] dark:brightness-[0.82] dark:contrast-[1.06]"
-                    />
-                    <div
-                      aria-hidden="true"
-                      className="pointer-events-none absolute inset-0 hidden dark:block bg-zinc-950/10"
-                    />
+                  <div>
+                    <ProjectDiagram project={project} variant="card" />
                   </div>
                   <div className="p-6 flex flex-col flex-1">
                     <div className="flex flex-wrap gap-2 mb-3">
@@ -197,7 +181,7 @@ export function Projects({ onSelectProject }: ProjectsProps) {
                     </p>
                     <div className="mt-5">
                       <span className="nl text-sm font-medium text-zinc-900 dark:text-white group-hover:text-accent transition-colors">
-                        View details
+                        Inspect architecture
                         <ArrowRight className="w-3.5 h-3.5" />
                       </span>
                     </div>
@@ -206,13 +190,19 @@ export function Projects({ onSelectProject }: ProjectsProps) {
               ))}
             </div>
 
-            {/* Bottom balanced 2-column row for remaining verified projects */}
+            {/* Bottom balanced 2-column row */}
             <div className="grid md:grid-cols-2 gap-6">
               {filtered.slice(3, 5).map((project) => (
                 <SpotlightCard
                   key={project.id}
                   as="article"
                   id={`project-card-${project.id}`}
+                  spotlightColor="#FF6B2B"
+                  intensity={0.07}
+                  borderGlow={0.35}
+                  spotlightSize={280}
+                  softness={0.75}
+                  proximity={48}
                   onClick={() => onSelectProject(project)}
                   onKeyDown={(e) => {
                     if (e.key === 'Enter' || e.key === ' ') {
@@ -223,24 +213,10 @@ export function Projects({ onSelectProject }: ProjectsProps) {
                   tabIndex={0}
                   role="button"
                   aria-label={`View details for ${project.title}`}
-                  spotlightColor="#FF6B2B"
-                  intensity={0.07}
-                  borderGlow={0.35}
-                  spotlightSize={280}
-                  softness={0.75}
-                  proximity={48}
-                  className="card-h group bg-zinc-100 dark:bg-zinc-900 border border-zinc-100 dark:border-zinc-700/80 hover:border-accent rounded-2xl flex flex-col cursor-pointer"
+                  className="card-h group bg-zinc-100/80 dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-700/80 hover:border-accent rounded-2xl overflow-hidden flex flex-col cursor-pointer"
                 >
-                  <div className="relative h-48 overflow-hidden bg-zinc-200 dark:bg-zinc-800">
-                    <img
-                      src={project.image}
-                      alt={project.imageAlt}
-                      className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.03] dark:brightness-[0.82] dark:contrast-[1.06]"
-                    />
-                    <div
-                      aria-hidden="true"
-                      className="pointer-events-none absolute inset-0 hidden dark:block bg-zinc-950/10"
-                    />
+                  <div>
+                    <ProjectDiagram project={project} variant="card" />
                   </div>
                   <div className="p-6 flex flex-col flex-1">
                     <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
@@ -250,7 +226,7 @@ export function Projects({ onSelectProject }: ProjectsProps) {
                         ))}
                       </div>
                       {project.metric && (
-                        <span className="text-xs font-medium text-zinc-500 dark:text-zinc-400">
+                        <span className="font-mono text-[11px] font-medium text-zinc-500 dark:text-zinc-400">
                           {project.metric}
                         </span>
                       )}
@@ -263,7 +239,7 @@ export function Projects({ onSelectProject }: ProjectsProps) {
                     </p>
                     <div className="mt-5">
                       <span className="nl text-sm font-medium text-zinc-900 dark:text-white group-hover:text-accent transition-colors">
-                        View details
+                        Inspect architecture
                         <ArrowRight className="w-3.5 h-3.5" />
                       </span>
                     </div>
@@ -279,6 +255,12 @@ export function Projects({ onSelectProject }: ProjectsProps) {
                 key={project.id}
                 as="article"
                 id={`project-card-${project.id}`}
+                spotlightColor="#FF6B2B"
+                intensity={0.07}
+                borderGlow={0.35}
+                spotlightSize={280}
+                softness={0.75}
+                proximity={48}
                 onClick={() => onSelectProject(project)}
                 onKeyDown={(e) => {
                   if (e.key === 'Enter' || e.key === ' ') {
@@ -289,24 +271,10 @@ export function Projects({ onSelectProject }: ProjectsProps) {
                 tabIndex={0}
                 role="button"
                 aria-label={`View details for ${project.title}`}
-                spotlightColor="#FF6B2B"
-                intensity={0.07}
-                borderGlow={0.35}
-                spotlightSize={280}
-                softness={0.75}
-                proximity={48}
-                className="card-h group bg-zinc-100 dark:bg-zinc-900 border border-zinc-100 dark:border-zinc-700/80 hover:border-accent rounded-2xl flex flex-col cursor-pointer"
+                className="card-h group bg-zinc-100/80 dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-700/80 hover:border-accent rounded-2xl overflow-hidden flex flex-col cursor-pointer"
               >
-                <div className="relative h-52 overflow-hidden bg-zinc-200 dark:bg-zinc-800">
-                  <img
-                    src={project.image}
-                    alt={project.imageAlt}
-                    className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.03] dark:brightness-[0.82] dark:contrast-[1.06]"
-                  />
-                  <div
-                    aria-hidden="true"
-                    className="pointer-events-none absolute inset-0 hidden dark:block bg-zinc-950/10"
-                  />
+                <div>
+                  <ProjectDiagram project={project} variant="card" />
                 </div>
                 <div className="p-6 flex flex-col flex-1">
                   <div className="flex flex-wrap gap-2 mb-3">
@@ -322,7 +290,7 @@ export function Projects({ onSelectProject }: ProjectsProps) {
                   </p>
                   <div className="mt-5">
                     <span className="nl text-sm font-medium text-zinc-900 dark:text-white group-hover:text-accent transition-colors">
-                      View details
+                      Inspect architecture
                       <ArrowRight className="w-3.5 h-3.5" />
                     </span>
                   </div>
