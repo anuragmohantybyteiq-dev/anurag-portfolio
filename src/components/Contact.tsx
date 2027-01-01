@@ -86,7 +86,7 @@ export function Contact() {
   }
 
   return (
-    <section id="contact" className="relative py-24 bg-zinc-50/70 dark:bg-zinc-950/70">
+    <section id="contact" className="relative py-24 bg-zinc-50/55 dark:bg-zinc-950/52">
       <div className="max-w-6xl mx-auto px-6">
         <SpotlightCard
           spotlightColor="var(--color-accent)"

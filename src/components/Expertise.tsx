@@ -11,7 +11,7 @@ function ExpertiseIcon({ name, featured }: { name: ExpertiseItem['iconName']; fe
 
 export function Expertise() {
   return (
-    <section id="expertise" className="relative py-24 bg-zinc-50/70 dark:bg-zinc-900/35">
+    <section id="expertise" className="relative py-24 bg-zinc-50/55 dark:bg-zinc-900/30">
       <div className="max-w-6xl mx-auto px-6">
         <div className="mb-14 reveal">
           <p className="text-xs font-medium text-accent uppercase tracking-widest mb-3">

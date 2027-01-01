@@ -3,7 +3,7 @@ import { EDUCATION, PROFILE, SKILL_GROUPS } from '../data/portfolio'
 
 export function About() {
   return (
-    <section id="about" className="relative py-24 bg-white/65 dark:bg-zinc-950/70">
+    <section id="about" className="relative py-24 bg-white/50 dark:bg-zinc-950/52">
       <div className="max-w-6xl mx-auto px-6 grid lg:grid-cols-12 gap-14 lg:gap-16 items-start">
         <div className="lg:col-span-5 reveal">
           <p className="text-xs font-medium text-accent uppercase tracking-widest mb-3">

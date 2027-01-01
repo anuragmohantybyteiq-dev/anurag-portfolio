@@ -24,7 +24,7 @@ export function Hero() {
   return (
     <section
       id="hero"
-      className="relative min-h-[92vh] flex items-center pt-24 pb-16 overflow-hidden bg-white/60 dark:bg-zinc-950/65"
+      className="relative min-h-[92vh] flex items-center pt-24 pb-16 overflow-hidden bg-white/40 dark:bg-zinc-950/48"
     >
       {/* Subtle drifting ambient glows reactive to the active theme accent */}
       <div

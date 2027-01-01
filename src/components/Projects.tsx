@@ -38,7 +38,7 @@ export function Projects({ onSelectProject }: ProjectsProps) {
   const showAsymmetricLayout = selectedCategory === 'All' && filtered.length === 5
 
   return (
-    <section id="work" className="relative py-24 bg-white/65 dark:bg-zinc-950/70">
+    <section id="work" className="relative py-24 bg-white/50 dark:bg-zinc-950/52">
       <div className="max-w-6xl mx-auto px-6">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10 reveal">
           <div>

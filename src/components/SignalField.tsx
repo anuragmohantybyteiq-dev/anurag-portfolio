@@ -1,13 +1,33 @@
 import { useEffect, useRef } from 'react'
 
-interface Pulse {
-  horizontal: boolean
-  track: number
-  pos: number
-  dir: 1 | -1
+type TriangleStyle = 'wireframe' | 'halftone' | 'nested' | 'prism'
+
+interface Triangle {
+  x: number
+  y: number
+  vx: number
+  vy: number
+  size: number
+  angle: number
+  vAngle: number
+  stretch: number
+  depth: number
+  style: TriangleStyle
+  accented: boolean
+  chromatic: boolean
+  alpha: number
+  phase: number
+  edgeBias: number
+}
+
+interface Slash {
+  x: number
+  y: number
+  angle: number
   speed: number
   length: number
   alpha: number
+  accented: boolean
 }
 
 function parseHexToRgb(hex: string): [number, number, number] {
@@ -29,8 +49,48 @@ function parseHexToRgb(hex: string): [number, number, number] {
   return [255, 107, 43]
 }
 
-const GRID = 40
-const PULSE_COUNT = 10
+// Subtle Spider-Verse chromatic echo hue paired per accent palette
+function getEchoRgb(accentHex: string): [number, number, number] {
+  const lower = accentHex.trim().toLowerCase()
+  if (lower === '#2563eb' || lower === '#3b82f6') return [239, 68, 68] // Cobalt -> crimson echo
+  if (lower === '#059669' || lower === '#10b981') return [56, 189, 248] // Emerald -> cyan echo
+  if (lower === '#d97706' || lower === '#f59e0b') return [14, 165, 233] // Amber -> sky echo
+  return [0, 194, 255] // Vermilion -> classic Spider-Verse cyan-blue echo
+}
+
+function traceTriangle(
+  ctx: CanvasRenderingContext2D,
+  size: number,
+  stretch: number,
+) {
+  const a0 = -Math.PI / 2
+  const a1 = a0 + (Math.PI * 2) / 3
+  const a2 = a0 + (Math.PI * 4) / 3
+  ctx.beginPath()
+  ctx.moveTo(Math.cos(a0) * size * stretch, Math.sin(a0) * size)
+  ctx.lineTo(Math.cos(a1) * size, Math.sin(a1) * size)
+  ctx.lineTo(Math.cos(a2) * size, Math.sin(a2) * size)
+  ctx.closePath()
+}
+
+function drawHalftonePattern(
+  ctx: CanvasRenderingContext2D,
+  size: number,
+  color: string,
+) {
+  const step = 7
+  const r = Math.max(0.8, size * 0.018)
+  ctx.fillStyle = color
+  const bound = size * 1.15
+  for (let y = -bound; y <= bound; y += step) {
+    const offset = ((Math.round(y / step) & 1) * step) / 2
+    for (let x = -bound; x <= bound; x += step) {
+      ctx.beginPath()
+      ctx.arc(x + offset, y, r, 0, Math.PI * 2)
+      ctx.fill()
+    }
+  }
+}
 
 export function SignalField() {
   const canvasRef = useRef<HTMLCanvasElement | null>(null)
@@ -51,38 +111,80 @@ export function SignalField() {
     let running = true
     let pointerX = -9999
     let pointerY = -9999
+    let frameCount = 0
 
+    let accentHex = '#FF6B2B'
     let accentRgb: [number, number, number] = [255, 107, 43]
+    let echoRgb: [number, number, number] = [0, 194, 255]
     let isDark = false
 
     const syncTheme = () => {
       const root = document.documentElement
       isDark = root.classList.contains('dark')
-      const hex = getComputedStyle(root).getPropertyValue('--theme-accent') || '#FF6B2B'
-      accentRgb = parseHexToRgb(hex)
+      accentHex = (getComputedStyle(root).getPropertyValue('--theme-accent') || '#FF6B2B').trim()
+      accentRgb = parseHexToRgb(accentHex)
+      echoRgb = getEchoRgb(accentHex)
     }
 
-    const createPulse = (randomPos = true): Pulse => {
-      const horizontal = Math.random() > 0.45
-      const maxTrack = horizontal
-        ? Math.max(1, Math.floor(height / GRID))
-        : Math.max(1, Math.floor(width / GRID))
-      const track = Math.floor(Math.random() * maxTrack) * GRID
-      const dir: 1 | -1 = Math.random() > 0.5 ? 1 : -1
-      const span = horizontal ? width : height
-      const length = 70 + Math.random() * 90
+    const styles: TriangleStyle[] = ['wireframe', 'wireframe', 'nested', 'halftone', 'prism']
+
+    const createTriangle = (i: number, total: number): Triangle => {
+      const depth = 0.35 + Math.random() * 0.65
+      // Bias ~68% of triangles toward outer viewport wings to keep center text super clean
+      const edgeBias = Math.random() < 0.68 ? (Math.random() < 0.5 ? -1 : 1) : 0
+      let x = Math.random() * width
+      if (edgeBias === -1) x = Math.random() * width * 0.28
+      if (edgeBias === 1) x = width * (0.72 + Math.random() * 0.28)
+      const y = ((i + Math.random() * 0.85) / total) * height
+
+      const size = (18 + Math.random() * 52) * depth + (Math.random() < 0.16 ? 26 : 0)
+      const speed = (0.12 + Math.random() * 0.26) * depth
+      const angleDir = Math.random() * Math.PI * 2
+      const style = styles[Math.floor(Math.random() * styles.length)]
+      const accented = Math.random() < 0.55
+      const chromatic = style === 'nested' || (accented && Math.random() < 0.42)
+
       return {
-        horizontal,
-        track,
-        pos: randomPos ? Math.random() * (span + length) - length : dir === 1 ? -length : span + length,
-        dir,
-        speed: 0.45 + Math.random() * 0.65,
-        length,
-        alpha: 0.16 + Math.random() * 0.22,
+        x,
+        y,
+        vx: Math.cos(angleDir) * speed,
+        vy: Math.sin(angleDir) * speed,
+        size,
+        angle: Math.random() * Math.PI * 2,
+        vAngle: (Math.random() - 0.5) * 0.0045 * (1.2 - depth * 0.5),
+        stretch: Math.random() < 0.45 ? 1.25 + Math.random() * 0.45 : 1,
+        depth,
+        style,
+        accented,
+        chromatic,
+        alpha: (0.16 + Math.random() * 0.22) * (0.7 + depth * 0.4),
+        phase: Math.random() * Math.PI * 2,
+        edgeBias,
       }
     }
 
-    let pulses: Pulse[] = []
+    const createSlash = (randomStart = true): Slash => {
+      const goingRight = Math.random() < 0.5
+      // Crisp 30° / -30° Spider-Verse comic diagonal vectors
+      const angle = (goingRight ? 1 : -1) * (Math.PI / 6 + (Math.random() - 0.5) * 0.14)
+      const length = 90 + Math.random() * 110
+      return {
+        x: randomStart
+          ? Math.random() * width
+          : goingRight
+            ? -length
+            : width + length,
+        y: Math.random() * height,
+        angle,
+        speed: 1.6 + Math.random() * 1.4,
+        length,
+        alpha: 0.11 + Math.random() * 0.14,
+        accented: Math.random() < 0.72,
+      }
+    }
+
+    let triangles: Triangle[] = []
+    let slashes: Slash[] = []
 
     const resize = () => {
       width = window.innerWidth
@@ -93,101 +195,250 @@ export function SignalField() {
       canvas.style.width = `${width}px`
       canvas.style.height = `${height}px`
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
-      pulses = Array.from({ length: PULSE_COUNT }, () => createPulse(true))
+
+      const count = width < 640 ? 14 : 26
+      triangles = Array.from({ length: count }, (_, i) => createTriangle(i, count))
+      slashes = Array.from({ length: width < 640 ? 3 : 6 }, () => createSlash(true))
     }
 
-    const drawStaticDots = () => {
-      ctx.clearRect(0, 0, width, height)
-      const baseAlpha = isDark ? 0.16 : 0.22
-      const dotColor = isDark ? `rgba(161, 161, 170, ${baseAlpha})` : `rgba(113, 113, 122, ${baseAlpha})`
+    const drawSubtleDotMatrix = () => {
+      const grid = 44
+      const alpha = isDark ? 0.10 : 0.14
+      ctx.fillStyle = isDark ? `rgba(161,161,170,${alpha})` : `rgba(113,113,122,${alpha})`
+      for (let y = grid * 0.5; y < height; y += grid) {
+        for (let x = grid * 0.5; x < width; x += grid) {
+          ctx.fillRect(x - 0.75, y - 0.75, 1.5, 1.5)
+        }
+      }
+    }
+
+    const drawSlashes = () => {
       const [ar, ag, ab] = accentRgb
-      const influence = 148
-      const influenceSq = influence * influence
+      const [er, eg, eb] = echoRgb
+      const mult = isDark ? 1.3 : 0.85
 
-      for (let y = GRID * 0.5; y < height; y += GRID) {
-        for (let x = GRID * 0.5; x < width; x += GRID) {
-          const dx = x - pointerX
-          const dy = y - pointerY
-          const distSq = dx * dx + dy * dy
+      for (let i = 0; i < slashes.length; i++) {
+        const s = slashes[i]
+        const dx = Math.cos(s.angle) * s.speed
+        const dy = Math.sin(s.angle) * s.speed
+        s.x += dx
+        s.y += dy
 
-          if (!coarsePointer && distSq < influenceSq) {
-            const t = 1 - Math.sqrt(distSq) / influence
-            const ease = t * t
-            ctx.fillStyle = `rgba(${ar}, ${ag}, ${ab}, ${baseAlpha + ease * (isDark ? 0.58 : 0.46)})`
+        if (
+          s.x < -s.length - 80 ||
+          s.x > width + s.length + 80 ||
+          s.y < -s.length - 80 ||
+          s.y > height + s.length + 80
+        ) {
+          slashes[i] = createSlash(false)
+          continue
+        }
+
+        const xEnd = s.x + Math.cos(s.angle) * s.length
+        const yEnd = s.y + Math.sin(s.angle) * s.length
+        const [r, g, b] = s.accented ? [ar, ag, ab] : [er, eg, eb]
+        const grad = ctx.createLinearGradient(s.x, s.y, xEnd, yEnd)
+        grad.addColorStop(0, `rgba(${r},${g},${b},0)`)
+        grad.addColorStop(0.75, `rgba(${r},${g},${b},${s.alpha * mult})`)
+        grad.addColorStop(1, `rgba(${r},${g},${b},0)`)
+
+        ctx.strokeStyle = grad
+        ctx.lineWidth = 1.4
+        ctx.beginPath()
+        ctx.moveTo(s.x, s.y)
+        ctx.lineTo(xEnd, yEnd)
+        ctx.stroke()
+      }
+    }
+
+    const drawTriangleConnections = (accentedPts: { x: number; y: number; near: number }[]) => {
+      const [ar, ag, ab] = accentRgb
+      const maxDist = 175
+      const maxDistSq = maxDist * maxDist
+
+      for (let i = 0; i < accentedPts.length; i++) {
+        for (let j = i + 1; j < accentedPts.length; j++) {
+          const p1 = accentedPts[i]
+          const p2 = accentedPts[j]
+          const dx = p1.x - p2.x
+          const dy = p1.y - p2.y
+          const dSq = dx * dx + dy * dy
+          if (dSq < maxDistSq) {
+            const distRatio = 1 - Math.sqrt(dSq) / maxDist
+            const boost = Math.max(p1.near, p2.near)
+            const alpha = distRatio * (0.06 + boost * (isDark ? 0.24 : 0.16))
+            if (alpha < 0.02) continue
+            ctx.strokeStyle = `rgba(${ar},${ag},${ab},${alpha})`
+            ctx.lineWidth = 0.8 + boost * 0.6
             ctx.beginPath()
-            ctx.arc(x, y, 1.05 + ease * 1.45, 0, Math.PI * 2)
-            ctx.fill()
-          } else {
-            ctx.fillStyle = dotColor
-            ctx.fillRect(x - 0.85, y - 0.85, 1.7, 1.7)
+            ctx.moveTo(p1.x, p1.y)
+            ctx.lineTo(p2.x, p2.y)
+            ctx.stroke()
           }
         }
       }
     }
 
-    const drawPulses = () => {
+    const drawTriangle = (t: Triangle, time: number, animate: boolean) => {
       const [ar, ag, ab] = accentRgb
-      const mult = isDark ? 1.25 : 0.85
+      const [er, eg, eb] = echoRgb
+      const neutralRgb: [number, number, number] = isDark ? [161, 161, 170] : [82, 82, 91]
 
-      for (let i = 0; i < pulses.length; i++) {
-        const p = pulses[i]
-        p.pos += p.speed * p.dir
-
-        const span = p.horizontal ? width : height
-        if ((p.dir === 1 && p.pos > span + p.length) || (p.dir === -1 && p.pos < -p.length)) {
-          pulses[i] = createPulse(false)
-          continue
+      let hover = 0
+      if (!coarsePointer && pointerX > -1000) {
+        const pdx = t.x - pointerX
+        const pdy = t.y - pointerY
+        const pDist = Math.hypot(pdx, pdy)
+        const radius = 210
+        if (pDist < radius) {
+          hover = Math.pow(1 - pDist / radius, 1.8)
+          if (animate && pDist > 1) {
+            // Subtle magnetic drift away from cursor so shards react dynamically
+            t.x += (pdx / pDist) * hover * 0.35 * t.depth
+            t.y += (pdy / pDist) * hover * 0.35 * t.depth
+          }
         }
+      }
 
-        const alpha = p.alpha * mult
-        if (p.horizontal) {
-          const y = p.track + GRID * 0.5
-          const xStart = p.dir === 1 ? p.pos - p.length : p.pos + p.length
-          const xEnd = p.pos
-          const grad = ctx.createLinearGradient(xStart, y, xEnd, y)
-          grad.addColorStop(0, `rgba(${ar}, ${ag}, ${ab}, 0)`)
-          grad.addColorStop(0.82, `rgba(${ar}, ${ag}, ${ab}, ${alpha})`)
-          grad.addColorStop(1, `rgba(${ar}, ${ag}, ${ab}, ${Math.min(0.85, alpha * 1.6)})`)
+      const centerFade = Math.abs(t.x - width * 0.5) / (width * 0.5)
+      // Gently calm triangles passing directly behind central reading column (and on narrow mobile)
+      const readabilityFactor = width < 640 ? 0.50 : 0.42 + centerFade * 0.78
+      const baseAlpha =
+        t.alpha * readabilityFactor * (isDark ? 1.32 : 1.08) +
+        hover * (isDark ? 0.34 : 0.26)
+      const scalePulse = animate ? 1 + Math.sin(time * 0.0012 + t.phase) * 0.045 : 1
 
-          ctx.strokeStyle = grad
-          ctx.lineWidth = 1.25
+      // Iconic subtle Spider-Verse "on-twos" micro chromatic shift
+      const jitterX = animate && t.chromatic ? Math.sin(Math.floor(frameCount / 6) * 1.7 + t.phase) * 1.1 : 0
+      const jitterY = animate && t.chromatic ? Math.cos(Math.floor(frameCount / 6) * 2.1 + t.phase) * 1.1 : 0
+
+      const primaryRgb = t.accented || hover > 0.25 ? [ar, ag, ab] : neutralRgb
+
+      ctx.save()
+      ctx.translate(t.x, t.y)
+      ctx.rotate(t.angle + hover * 0.28)
+      ctx.scale(scalePulse, scalePulse)
+
+      // 1. Chromatic split echo (cyan/complementary offset outline)
+      if (t.chromatic) {
+        ctx.save()
+        ctx.translate(3 + jitterX, -2 + jitterY)
+        traceTriangle(ctx, t.size, t.stretch)
+        ctx.strokeStyle = `rgba(${er},${eg},${eb},${Math.min(0.6, baseAlpha * 0.78)})`
+        ctx.lineWidth = 1.15
+        ctx.stroke()
+        ctx.restore()
+
+        ctx.save()
+        ctx.translate(-2 - jitterX * 0.5, 2 - jitterY * 0.5)
+        traceTriangle(ctx, t.size, t.stretch)
+        ctx.strokeStyle = `rgba(${ar},${ag},${ab},${Math.min(0.55, baseAlpha * 0.65)})`
+        ctx.lineWidth = 1
+        ctx.stroke()
+        ctx.restore()
+      }
+
+      // 2. Main triangle style
+      traceTriangle(ctx, t.size, t.stretch)
+
+      if (t.style === 'prism') {
+        const grad = ctx.createLinearGradient(-t.size, -t.size, t.size, t.size)
+        grad.addColorStop(0, `rgba(${primaryRgb[0]},${primaryRgb[1]},${primaryRgb[2]},${baseAlpha * 0.34})`)
+        grad.addColorStop(1, `rgba(${er},${eg},${eb},${baseAlpha * 0.08})`)
+        ctx.fillStyle = grad
+        ctx.fill()
+        ctx.strokeStyle = `rgba(${primaryRgb[0]},${primaryRgb[1]},${primaryRgb[2]},${Math.min(0.7, baseAlpha * 1.1)})`
+        ctx.lineWidth = 1.25
+        ctx.stroke()
+      } else if (t.style === 'halftone') {
+        ctx.save()
+        ctx.clip()
+        drawHalftonePattern(
+          ctx,
+          t.size,
+          `rgba(${primaryRgb[0]},${primaryRgb[1]},${primaryRgb[2]},${Math.min(0.65, baseAlpha * 0.95)})`,
+        )
+        ctx.restore()
+        traceTriangle(ctx, t.size, t.stretch)
+        ctx.strokeStyle = `rgba(${primaryRgb[0]},${primaryRgb[1]},${primaryRgb[2]},${Math.min(0.75, baseAlpha * 1.15)})`
+        ctx.lineWidth = 1.35
+        ctx.stroke()
+      } else if (t.style === 'nested') {
+        ctx.strokeStyle = `rgba(${primaryRgb[0]},${primaryRgb[1]},${primaryRgb[2]},${Math.min(0.75, baseAlpha * 1.15)})`
+        ctx.lineWidth = 1.3
+        ctx.stroke()
+
+        traceTriangle(ctx, t.size * 0.56, t.stretch)
+        ctx.strokeStyle = `rgba(${ar},${ag},${ab},${Math.min(0.75, baseAlpha * 0.95)})`
+        ctx.lineWidth = 1.05
+        ctx.stroke()
+
+        // Inner inverted triangle accent
+        ctx.save()
+        ctx.rotate(Math.PI)
+        traceTriangle(ctx, t.size * 0.28, 1)
+        ctx.fillStyle = `rgba(${ar},${ag},${ab},${Math.min(0.55, baseAlpha * 0.72)})`
+        ctx.fill()
+        ctx.restore()
+      } else {
+        // Crisp comic wireframe with bold vertex ticks
+        ctx.strokeStyle = `rgba(${primaryRgb[0]},${primaryRgb[1]},${primaryRgb[2]},${Math.min(0.72, baseAlpha * 1.1)})`
+        ctx.lineWidth = 1.2
+        ctx.stroke()
+
+        ctx.fillStyle = `rgba(${ar},${ag},${ab},${Math.min(0.85, baseAlpha * 1.3)})`
+        const a0 = -Math.PI / 2
+        for (let k = 0; k < 3; k++) {
+          const ang = a0 + (k * Math.PI * 2) / 3
+          const vx = Math.cos(ang) * t.size * (k === 0 ? t.stretch : 1)
+          const vy = Math.sin(ang) * t.size
           ctx.beginPath()
-          ctx.moveTo(xStart, y)
-          ctx.lineTo(xEnd, y)
-          ctx.stroke()
-
-          ctx.fillStyle = `rgba(${ar}, ${ag}, ${ab}, ${Math.min(0.9, alpha * 1.8)})`
-          ctx.beginPath()
-          ctx.arc(xEnd, y, 2, 0, Math.PI * 2)
-          ctx.fill()
-        } else {
-          const x = p.track + GRID * 0.5
-          const yStart = p.dir === 1 ? p.pos - p.length : p.pos + p.length
-          const yEnd = p.pos
-          const grad = ctx.createLinearGradient(x, yStart, x, yEnd)
-          grad.addColorStop(0, `rgba(${ar}, ${ag}, ${ab}, 0)`)
-          grad.addColorStop(0.82, `rgba(${ar}, ${ag}, ${ab}, ${alpha})`)
-          grad.addColorStop(1, `rgba(${ar}, ${ag}, ${ab}, ${Math.min(0.85, alpha * 1.6)})`)
-
-          ctx.strokeStyle = grad
-          ctx.lineWidth = 1.25
-          ctx.beginPath()
-          ctx.moveTo(x, yStart)
-          ctx.lineTo(x, yEnd)
-          ctx.stroke()
-
-          ctx.fillStyle = `rgba(${ar}, ${ag}, ${ab}, ${Math.min(0.9, alpha * 1.8)})`
-          ctx.beginPath()
-          ctx.arc(x, yEnd, 2, 0, Math.PI * 2)
+          ctx.arc(vx, vy, 1.6 + hover * 1.1, 0, Math.PI * 2)
           ctx.fill()
         }
       }
+
+      ctx.restore()
+      return hover
     }
 
-    const tick = () => {
+    const renderFrame = (time: number, animate: boolean) => {
+      ctx.clearRect(0, 0, width, height)
+      drawSubtleDotMatrix()
+
+      if (animate) {
+        drawSlashes()
+      }
+
+      const accentedPts: { x: number; y: number; near: number }[] = []
+
+      for (let i = 0; i < triangles.length; i++) {
+        const t = triangles[i]
+        if (animate) {
+          t.x += t.vx
+          t.y += t.vy
+          t.angle += t.vAngle
+
+          const margin = t.size * 1.8
+          if (t.x < -margin) t.x = width + margin
+          if (t.x > width + margin) t.x = -margin
+          if (t.y < -margin) t.y = height + margin
+          if (t.y > height + margin) t.y = -margin
+        }
+
+        const near = drawTriangle(t, time, animate)
+        if (t.accented || near > 0.15) {
+          accentedPts.push({ x: t.x, y: t.y, near })
+        }
+      }
+
+      drawTriangleConnections(accentedPts)
+    }
+
+    const tick = (time: number) => {
       if (!running || document.hidden) return
-      drawStaticDots()
-      drawPulses()
+      frameCount++
+      renderFrame(time, true)
       rafId = window.requestAnimationFrame(tick)
     }
 
@@ -213,7 +464,7 @@ export function SignalField() {
 
     const themeObserver = new MutationObserver(() => {
       syncTheme()
-      if (reducedMotion) drawStaticDots()
+      if (reducedMotion) renderFrame(0, false)
     })
     themeObserver.observe(document.documentElement, {
       attributes: true,
@@ -222,7 +473,7 @@ export function SignalField() {
 
     syncTheme()
     resize()
-    drawStaticDots()
+    renderFrame(0, false)
 
     window.addEventListener('resize', resize, { passive: true })
     if (!coarsePointer) {
