@@ -1,33 +1,47 @@
 import { useEffect, useRef } from 'react'
 
-type TriangleStyle = 'wireframe' | 'halftone' | 'nested' | 'prism'
+type ShardStyle = 'solid' | 'wire' | 'halftone' | 'nested'
 
-interface Triangle {
+interface AmbientTri {
   x: number
   y: number
-  vx: number
-  vy: number
   size: number
   angle: number
-  vAngle: number
   stretch: number
-  depth: number
-  style: TriangleStyle
-  accented: boolean
-  chromatic: boolean
+  style: ShardStyle
   alpha: number
-  phase: number
-  edgeBias: number
+  wing: -1 | 1
 }
 
-interface Slash {
-  x: number
-  y: number
+interface GlitchShard {
+  ox: number
+  oy: number
+  size: number
   angle: number
-  speed: number
-  length: number
-  alpha: number
-  accented: boolean
+  stretch: number
+  style: ShardStyle
+  colorRole: 'accent' | 'echo' | 'contrast' | 'white'
+  sliceOffsetX: number
+  stepSeed: number
+}
+
+interface GlitchSlice {
+  oy: number
+  w: number
+  h: number
+  offsetX: number
+  colorRole: 'accent' | 'echo' | 'contrast'
+}
+
+interface GlitchBurst {
+  cx: number
+  cy: number
+  startTime: number
+  duration: number
+  shards: GlitchShard[]
+  slices: GlitchSlice[]
+  frameRateMs: number
+  intensity: number
 }
 
 function parseHexToRgb(hex: string): [number, number, number] {
@@ -49,13 +63,29 @@ function parseHexToRgb(hex: string): [number, number, number] {
   return [255, 107, 43]
 }
 
-// Subtle Spider-Verse chromatic echo hue paired per accent palette
-function getEchoRgb(accentHex: string): [number, number, number] {
+// Iconic Across the Spider-Verse dual-channel echo colors paired per accent theme
+function getGlitchPalette(accentHex: string): {
+  echo: [number, number, number]
+  contrast: [number, number, number]
+} {
   const lower = accentHex.trim().toLowerCase()
-  if (lower === '#2563eb' || lower === '#3b82f6') return [239, 68, 68] // Cobalt -> crimson echo
-  if (lower === '#059669' || lower === '#10b981') return [56, 189, 248] // Emerald -> cyan echo
-  if (lower === '#d97706' || lower === '#f59e0b') return [14, 165, 233] // Amber -> sky echo
-  return [0, 194, 255] // Vermilion -> classic Spider-Verse cyan-blue echo
+  if (lower === '#2563eb' || lower === '#3b82f6') {
+    return { echo: [255, 42, 75], contrast: [56, 189, 248] } // Cobalt + crimson + cyan
+  }
+  if (lower === '#059669' || lower === '#10b981') {
+    return { echo: [34, 211, 238], contrast: [251, 191, 36] } // Emerald + cyan + gold
+  }
+  if (lower === '#d97706' || lower === '#f59e0b') {
+    return { echo: [14, 165, 233], contrast: [251, 113, 133] } // Amber + sky + coral
+  }
+  // Vermilion (classic Miles Morales crimson-orange + electric cyan + hot magenta/red)
+  return { echo: [0, 229, 255], contrast: [255, 36, 78] }
+}
+
+// Deterministic pseudo-random helper for crisp stepped "on-twos" ATSV frame snaps
+function hash(n: number): number {
+  const s = Math.sin(n * 127.1 + 311.7) * 43758.5453123
+  return s - Math.floor(s)
 }
 
 function traceTriangle(
@@ -73,15 +103,11 @@ function traceTriangle(
   ctx.closePath()
 }
 
-function drawHalftonePattern(
-  ctx: CanvasRenderingContext2D,
-  size: number,
-  color: string,
-) {
-  const step = 7
-  const r = Math.max(0.8, size * 0.018)
+function drawHalftone(ctx: CanvasRenderingContext2D, size: number, color: string) {
+  const step = 6.5
+  const r = Math.max(0.9, size * 0.024)
   ctx.fillStyle = color
-  const bound = size * 1.15
+  const bound = size * 1.25
   for (let y = -bound; y <= bound; y += step) {
     const offset = ((Math.round(y / step) & 1) * step) / 2
     for (let x = -bound; x <= bound; x += step) {
@@ -102,89 +128,116 @@ export function SignalField() {
     if (!ctx) return
 
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    const coarsePointer = window.matchMedia('(pointer: coarse)').matches
 
     let width = 0
     let height = 0
     let dpr = 1
     let rafId = 0
     let running = true
-    let pointerX = -9999
-    let pointerY = -9999
-    let frameCount = 0
+    let nextAutoBurstAt = 0
 
-    let accentHex = '#FF6B2B'
     let accentRgb: [number, number, number] = [255, 107, 43]
-    let echoRgb: [number, number, number] = [0, 194, 255]
+    let echoRgb: [number, number, number] = [0, 229, 255]
+    let contrastRgb: [number, number, number] = [255, 36, 78]
     let isDark = false
+
+    let ambientTris: AmbientTri[] = []
+    let activeBursts: GlitchBurst[] = []
 
     const syncTheme = () => {
       const root = document.documentElement
       isDark = root.classList.contains('dark')
-      accentHex = (getComputedStyle(root).getPropertyValue('--theme-accent') || '#FF6B2B').trim()
-      accentRgb = parseHexToRgb(accentHex)
-      echoRgb = getEchoRgb(accentHex)
+      const hex = (getComputedStyle(root).getPropertyValue('--theme-accent') || '#FF6B2B').trim()
+      accentRgb = parseHexToRgb(hex)
+      const pal = getGlitchPalette(hex)
+      echoRgb = pal.echo
+      contrastRgb = pal.contrast
     }
 
-    const styles: TriangleStyle[] = ['wireframe', 'wireframe', 'nested', 'halftone', 'prism']
+    const buildAmbient = () => {
+      const count = width < 640 ? 6 : 12
+      const styles: ShardStyle[] = ['wire', 'nested', 'halftone']
+      ambientTris = Array.from({ length: count }, (_, i) => {
+        const wing: -1 | 1 = i % 2 === 0 ? -1 : 1
+        const x =
+          wing === -1
+            ? (0.03 + Math.random() * 0.16) * width
+            : (0.81 + Math.random() * 0.16) * width
+        const y = ((i + 0.45 + Math.random() * 0.5) / count) * height
+        return {
+          x,
+          y,
+          size: width < 640 ? 14 + Math.random() * 18 : 20 + Math.random() * 34,
+          angle: Math.random() * Math.PI * 2,
+          stretch: 1.15 + Math.random() * 0.55,
+          style: styles[i % styles.length],
+          alpha: width < 640 ? 0.14 : 0.20,
+          wing,
+        }
+      })
+    }
 
-    const createTriangle = (i: number, total: number): Triangle => {
-      const depth = 0.35 + Math.random() * 0.65
-      // Bias ~68% of triangles toward outer viewport wings to keep center text super clean
-      const edgeBias = Math.random() < 0.68 ? (Math.random() < 0.5 ? -1 : 1) : 0
-      let x = Math.random() * width
-      if (edgeBias === -1) x = Math.random() * width * 0.28
-      if (edgeBias === 1) x = width * (0.72 + Math.random() * 0.28)
-      const y = ((i + Math.random() * 0.85) / total) * height
+    const spawnBurst = (cx: number, cy: number, intensity = 1) => {
+      const now = performance.now()
+      const shardCount = Math.round((width < 640 ? 7 : 13) * intensity)
+      const styles: ShardStyle[] = ['solid', 'solid', 'halftone', 'wire', 'nested']
+      const roles: GlitchShard['colorRole'][] = ['accent', 'echo', 'contrast', 'white']
 
-      const size = (18 + Math.random() * 52) * depth + (Math.random() < 0.16 ? 26 : 0)
-      const speed = (0.12 + Math.random() * 0.26) * depth
-      const angleDir = Math.random() * Math.PI * 2
-      const style = styles[Math.floor(Math.random() * styles.length)]
-      const accented = Math.random() < 0.55
-      const chromatic = style === 'nested' || (accented && Math.random() < 0.42)
+      const shards: GlitchShard[] = Array.from({ length: shardCount }, (_, i) => {
+        const spread = (width < 640 ? 58 : 115) * intensity
+        const angle = Math.random() * Math.PI * 2
+        const dist = Math.pow(Math.random(), 0.72) * spread
+        return {
+          ox: Math.cos(angle) * dist,
+          oy: Math.sin(angle) * dist * 0.8,
+          size: (width < 640 ? 10 : 13) + Math.random() * (width < 640 ? 22 : 38),
+          angle: Math.random() * Math.PI * 2,
+          stretch: 1.2 + Math.random() * 0.9,
+          style: styles[Math.floor(Math.random() * styles.length)],
+          colorRole: roles[i % roles.length === 3 && Math.random() > 0.45 ? 0 : i % roles.length],
+          sliceOffsetX: (Math.random() - 0.5) * 38,
+          stepSeed: i * 17.3 + Math.random() * 100,
+        }
+      })
 
-      return {
-        x,
-        y,
-        vx: Math.cos(angleDir) * speed,
-        vy: Math.sin(angleDir) * speed,
-        size,
-        angle: Math.random() * Math.PI * 2,
-        vAngle: (Math.random() - 0.5) * 0.0045 * (1.2 - depth * 0.5),
-        stretch: Math.random() < 0.45 ? 1.25 + Math.random() * 0.45 : 1,
-        depth,
-        style,
-        accented,
-        chromatic,
-        alpha: (0.16 + Math.random() * 0.22) * (0.7 + depth * 0.4),
-        phase: Math.random() * Math.PI * 2,
-        edgeBias,
+      const sliceCount = Math.round((width < 640 ? 3 : 6) * intensity)
+      const sliceRoles: GlitchSlice['colorRole'][] = ['accent', 'echo', 'contrast']
+      const slices: GlitchSlice[] = Array.from({ length: sliceCount }, (_, i) => ({
+        oy: (Math.random() - 0.5) * (width < 640 ? 85 : 140),
+        w: (width < 640 ? 60 : 95) + Math.random() * (width < 640 ? 80 : 165),
+        h: 2 + Math.random() * 5.5,
+        offsetX: (Math.random() - 0.5) * 70,
+        colorRole: sliceRoles[i % sliceRoles.length],
+      }))
+
+      // Cap concurrent bursts so visuals stay crisp & controlled
+      if (activeBursts.length >= 3) activeBursts.shift()
+      activeBursts.push({
+        cx,
+        cy,
+        startTime: now,
+        duration: 320 + Math.random() * 160,
+        shards,
+        slices,
+        frameRateMs: 58, // Stepped ~17fps -> snappy ATSV animation feel
+        intensity,
+      })
+    }
+
+    const pickEdgeOrigin = (): [number, number] => {
+      // Keep bursts anchored along the outer wings & corners so center text stays crystal clear
+      if (width < 640) {
+        const edgeX = Math.random() < 0.5 ? width * (0.08 + Math.random() * 0.2) : width * (0.72 + Math.random() * 0.2)
+        const edgeY = height * (0.12 + Math.random() * 0.76)
+        return [edgeX, edgeY]
       }
+      const leftSide = Math.random() < 0.5
+      const x = leftSide
+        ? width * (0.04 + Math.random() * 0.16)
+        : width * (0.80 + Math.random() * 0.16)
+      const y = height * (0.12 + Math.random() * 0.76)
+      return [x, y]
     }
-
-    const createSlash = (randomStart = true): Slash => {
-      const goingRight = Math.random() < 0.5
-      // Crisp 30° / -30° Spider-Verse comic diagonal vectors
-      const angle = (goingRight ? 1 : -1) * (Math.PI / 6 + (Math.random() - 0.5) * 0.14)
-      const length = 90 + Math.random() * 110
-      return {
-        x: randomStart
-          ? Math.random() * width
-          : goingRight
-            ? -length
-            : width + length,
-        y: Math.random() * height,
-        angle,
-        speed: 1.6 + Math.random() * 1.4,
-        length,
-        alpha: 0.11 + Math.random() * 0.14,
-        accented: Math.random() < 0.72,
-      }
-    }
-
-    let triangles: Triangle[] = []
-    let slashes: Slash[] = []
 
     const resize = () => {
       width = window.innerWidth
@@ -195,15 +248,12 @@ export function SignalField() {
       canvas.style.width = `${width}px`
       canvas.style.height = `${height}px`
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
-
-      const count = width < 640 ? 14 : 26
-      triangles = Array.from({ length: count }, (_, i) => createTriangle(i, count))
-      slashes = Array.from({ length: width < 640 ? 3 : 6 }, () => createSlash(true))
+      buildAmbient()
     }
 
-    const drawSubtleDotMatrix = () => {
+    const drawDotGrid = () => {
       const grid = 44
-      const alpha = isDark ? 0.10 : 0.14
+      const alpha = isDark ? 0.11 : 0.14
       ctx.fillStyle = isDark ? `rgba(161,161,170,${alpha})` : `rgba(113,113,122,${alpha})`
       for (let y = grid * 0.5; y < height; y += grid) {
         for (let x = grid * 0.5; x < width; x += grid) {
@@ -212,244 +262,179 @@ export function SignalField() {
       }
     }
 
-    const drawSlashes = () => {
-      const [ar, ag, ab] = accentRgb
-      const [er, eg, eb] = echoRgb
-      const mult = isDark ? 1.3 : 0.85
-
-      for (let i = 0; i < slashes.length; i++) {
-        const s = slashes[i]
-        const dx = Math.cos(s.angle) * s.speed
-        const dy = Math.sin(s.angle) * s.speed
-        s.x += dx
-        s.y += dy
-
-        if (
-          s.x < -s.length - 80 ||
-          s.x > width + s.length + 80 ||
-          s.y < -s.length - 80 ||
-          s.y > height + s.length + 80
-        ) {
-          slashes[i] = createSlash(false)
-          continue
-        }
-
-        const xEnd = s.x + Math.cos(s.angle) * s.length
-        const yEnd = s.y + Math.sin(s.angle) * s.length
-        const [r, g, b] = s.accented ? [ar, ag, ab] : [er, eg, eb]
-        const grad = ctx.createLinearGradient(s.x, s.y, xEnd, yEnd)
-        grad.addColorStop(0, `rgba(${r},${g},${b},0)`)
-        grad.addColorStop(0.75, `rgba(${r},${g},${b},${s.alpha * mult})`)
-        grad.addColorStop(1, `rgba(${r},${g},${b},0)`)
-
-        ctx.strokeStyle = grad
-        ctx.lineWidth = 1.4
-        ctx.beginPath()
-        ctx.moveTo(s.x, s.y)
-        ctx.lineTo(xEnd, yEnd)
-        ctx.stroke()
-      }
+    const rgbForRole = (role: GlitchShard['colorRole']): [number, number, number] => {
+      if (role === 'echo') return echoRgb
+      if (role === 'contrast') return contrastRgb
+      if (role === 'white') return isDark ? [244, 244, 245] : [24, 24, 27]
+      return accentRgb
     }
 
-    const drawTriangleConnections = (accentedPts: { x: number; y: number; near: number }[]) => {
-      const [ar, ag, ab] = accentRgb
-      const maxDist = 175
-      const maxDistSq = maxDist * maxDist
-
-      for (let i = 0; i < accentedPts.length; i++) {
-        for (let j = i + 1; j < accentedPts.length; j++) {
-          const p1 = accentedPts[i]
-          const p2 = accentedPts[j]
-          const dx = p1.x - p2.x
-          const dy = p1.y - p2.y
-          const dSq = dx * dx + dy * dy
-          if (dSq < maxDistSq) {
-            const distRatio = 1 - Math.sqrt(dSq) / maxDist
-            const boost = Math.max(p1.near, p2.near)
-            const alpha = distRatio * (0.06 + boost * (isDark ? 0.24 : 0.16))
-            if (alpha < 0.02) continue
-            ctx.strokeStyle = `rgba(${ar},${ag},${ab},${alpha})`
-            ctx.lineWidth = 0.8 + boost * 0.6
-            ctx.beginPath()
-            ctx.moveTo(p1.x, p1.y)
-            ctx.lineTo(p2.x, p2.y)
-            ctx.stroke()
-          }
-        }
-      }
-    }
-
-    const drawTriangle = (t: Triangle, time: number, animate: boolean) => {
-      const [ar, ag, ab] = accentRgb
-      const [er, eg, eb] = echoRgb
-      const neutralRgb: [number, number, number] = isDark ? [161, 161, 170] : [82, 82, 91]
-
-      let hover = 0
-      if (!coarsePointer && pointerX > -1000) {
-        const pdx = t.x - pointerX
-        const pdy = t.y - pointerY
-        const pDist = Math.hypot(pdx, pdy)
-        const radius = 210
-        if (pDist < radius) {
-          hover = Math.pow(1 - pDist / radius, 1.8)
-          if (animate && pDist > 1) {
-            // Subtle magnetic drift away from cursor so shards react dynamically
-            t.x += (pdx / pDist) * hover * 0.35 * t.depth
-            t.y += (pdy / pDist) * hover * 0.35 * t.depth
-          }
-        }
-      }
-
-      const centerFade = Math.abs(t.x - width * 0.5) / (width * 0.5)
-      // Gently calm triangles passing directly behind central reading column (and on narrow mobile)
-      const readabilityFactor = width < 640 ? 0.50 : 0.42 + centerFade * 0.78
-      const baseAlpha =
-        t.alpha * readabilityFactor * (isDark ? 1.32 : 1.08) +
-        hover * (isDark ? 0.34 : 0.26)
-      const scalePulse = animate ? 1 + Math.sin(time * 0.0012 + t.phase) * 0.045 : 1
-
-      // Iconic subtle Spider-Verse "on-twos" micro chromatic shift
-      const jitterX = animate && t.chromatic ? Math.sin(Math.floor(frameCount / 6) * 1.7 + t.phase) * 1.1 : 0
-      const jitterY = animate && t.chromatic ? Math.cos(Math.floor(frameCount / 6) * 2.1 + t.phase) * 1.1 : 0
-
-      const primaryRgb = t.accented || hover > 0.25 ? [ar, ag, ab] : neutralRgb
-
-      ctx.save()
-      ctx.translate(t.x, t.y)
-      ctx.rotate(t.angle + hover * 0.28)
-      ctx.scale(scalePulse, scalePulse)
-
-      // 1. Chromatic split echo (cyan/complementary offset outline)
-      if (t.chromatic) {
+    const drawAmbientTris = () => {
+      const mult = isDark ? 1.15 : 0.9
+      for (const t of ambientTris) {
         ctx.save()
-        ctx.translate(3 + jitterX, -2 + jitterY)
-        traceTriangle(ctx, t.size, t.stretch)
-        ctx.strokeStyle = `rgba(${er},${eg},${eb},${Math.min(0.6, baseAlpha * 0.78)})`
-        ctx.lineWidth = 1.15
-        ctx.stroke()
-        ctx.restore()
+        ctx.translate(t.x, t.y)
+        ctx.rotate(t.angle)
+        const a = t.alpha * mult
 
+        // Subtle dual-channel echo on resting wing triangles
         ctx.save()
-        ctx.translate(-2 - jitterX * 0.5, 2 - jitterY * 0.5)
+        ctx.translate(2.5, -1.5)
         traceTriangle(ctx, t.size, t.stretch)
-        ctx.strokeStyle = `rgba(${ar},${ag},${ab},${Math.min(0.55, baseAlpha * 0.65)})`
+        ctx.strokeStyle = `rgba(${echoRgb[0]},${echoRgb[1]},${echoRgb[2]},${a * 0.55})`
         ctx.lineWidth = 1
         ctx.stroke()
         ctx.restore()
-      }
 
-      // 2. Main triangle style
-      traceTriangle(ctx, t.size, t.stretch)
-
-      if (t.style === 'prism') {
-        const grad = ctx.createLinearGradient(-t.size, -t.size, t.size, t.size)
-        grad.addColorStop(0, `rgba(${primaryRgb[0]},${primaryRgb[1]},${primaryRgb[2]},${baseAlpha * 0.34})`)
-        grad.addColorStop(1, `rgba(${er},${eg},${eb},${baseAlpha * 0.08})`)
-        ctx.fillStyle = grad
-        ctx.fill()
-        ctx.strokeStyle = `rgba(${primaryRgb[0]},${primaryRgb[1]},${primaryRgb[2]},${Math.min(0.7, baseAlpha * 1.1)})`
-        ctx.lineWidth = 1.25
-        ctx.stroke()
-      } else if (t.style === 'halftone') {
-        ctx.save()
-        ctx.clip()
-        drawHalftonePattern(
-          ctx,
-          t.size,
-          `rgba(${primaryRgb[0]},${primaryRgb[1]},${primaryRgb[2]},${Math.min(0.65, baseAlpha * 0.95)})`,
-        )
-        ctx.restore()
         traceTriangle(ctx, t.size, t.stretch)
-        ctx.strokeStyle = `rgba(${primaryRgb[0]},${primaryRgb[1]},${primaryRgb[2]},${Math.min(0.75, baseAlpha * 1.15)})`
-        ctx.lineWidth = 1.35
-        ctx.stroke()
-      } else if (t.style === 'nested') {
-        ctx.strokeStyle = `rgba(${primaryRgb[0]},${primaryRgb[1]},${primaryRgb[2]},${Math.min(0.75, baseAlpha * 1.15)})`
-        ctx.lineWidth = 1.3
-        ctx.stroke()
-
-        traceTriangle(ctx, t.size * 0.56, t.stretch)
-        ctx.strokeStyle = `rgba(${ar},${ag},${ab},${Math.min(0.75, baseAlpha * 0.95)})`
-        ctx.lineWidth = 1.05
+        if (t.style === 'halftone') {
+          ctx.save()
+          ctx.clip()
+          drawHalftone(ctx, t.size, `rgba(${accentRgb[0]},${accentRgb[1]},${accentRgb[2]},${a * 0.85})`)
+          ctx.restore()
+          traceTriangle(ctx, t.size, t.stretch)
+        }
+        ctx.strokeStyle = `rgba(${accentRgb[0]},${accentRgb[1]},${accentRgb[2]},${a})`
+        ctx.lineWidth = 1.15
         ctx.stroke()
 
-        // Inner inverted triangle accent
-        ctx.save()
-        ctx.rotate(Math.PI)
-        traceTriangle(ctx, t.size * 0.28, 1)
-        ctx.fillStyle = `rgba(${ar},${ag},${ab},${Math.min(0.55, baseAlpha * 0.72)})`
-        ctx.fill()
+        if (t.style === 'nested') {
+          traceTriangle(ctx, t.size * 0.54, t.stretch)
+          ctx.strokeStyle = `rgba(${contrastRgb[0]},${contrastRgb[1]},${contrastRgb[2]},${a * 0.72})`
+          ctx.lineWidth = 0.95
+          ctx.stroke()
+        }
         ctx.restore()
-      } else {
-        // Crisp comic wireframe with bold vertex ticks
-        ctx.strokeStyle = `rgba(${primaryRgb[0]},${primaryRgb[1]},${primaryRgb[2]},${Math.min(0.72, baseAlpha * 1.1)})`
-        ctx.lineWidth = 1.2
+      }
+    }
+
+    const drawBurst = (b: GlitchBurst, now: number) => {
+      const elapsed = now - b.startTime
+      const progress = Math.min(1, elapsed / b.duration)
+      // Discrete stepped frame index ("on twos/threes" ATSV glitch stutter)
+      const step = Math.floor(elapsed / b.frameRateMs)
+      // Envelope snaps instantly in, stutters hard, then slices out
+      const envelope = progress < 0.75 ? 1 : 1 - (progress - 0.75) / 0.25
+      const stepFlicker = hash(step * 13.7 + b.cx) > 0.16 ? 1 : 0.45
+      const masterAlpha = envelope * stepFlicker * (isDark ? 0.95 : 0.78)
+
+      // 1. Razor-sharp horizontal chromatic tear slices (classic ATSV glitch bands)
+      for (let i = 0; i < b.slices.length; i++) {
+        const s = b.slices[i]
+        const show = hash(step * 7.3 + i * 19.1) > 0.22
+        if (!show) continue
+        const jx = (hash(step * 3.1 + i * 11.7) - 0.5) * 44
+        const jy = (hash(step * 5.9 + i * 2.3) - 0.5) * 14
+        const [r, g, bl] = rgbForRole(s.colorRole)
+        ctx.fillStyle = `rgba(${r},${g},${bl},${masterAlpha * 0.55})`
+        ctx.fillRect(b.cx + s.offsetX + jx - s.w * 0.5, b.cy + s.oy + jy, s.w, s.h)
+      }
+
+      // 2. Jagged shattering triangle polygon shards
+      for (let i = 0; i < b.shards.length; i++) {
+        const sh = b.shards[i]
+        const visible = hash(step * 11.3 + sh.stepSeed) > 0.18
+        if (!visible) continue
+
+        const snapX = (hash(step * 4.7 + sh.stepSeed) - 0.5) * 24 + sh.sliceOffsetX * progress
+        const snapY = (hash(step * 8.3 + sh.stepSeed) - 0.5) * 18
+        const snapRot = (hash(step * 2.9 + sh.stepSeed) - 0.5) * 0.42
+        const snapScale = 0.8 + hash(step * 6.1 + sh.stepSeed) * 0.45
+
+        const x = b.cx + sh.ox + snapX
+        const y = b.cy + sh.oy + snapY
+        const [r, g, bl] = rgbForRole(sh.colorRole)
+
+        ctx.save()
+        ctx.translate(x, y)
+        ctx.rotate(sh.angle + snapRot)
+        ctx.scale(snapScale, snapScale)
+
+        // Offset RGB double-vision echo behind shard
+        const echoCol = sh.colorRole === 'echo' ? contrastRgb : echoRgb
+        ctx.save()
+        ctx.translate(5 * (step % 2 === 0 ? 1 : -1), -2)
+        traceTriangle(ctx, sh.size, sh.stretch)
+        ctx.strokeStyle = `rgba(${echoCol[0]},${echoCol[1]},${echoCol[2]},${masterAlpha * 0.72})`
+        ctx.lineWidth = 1.6
         ctx.stroke()
+        ctx.restore()
 
-        ctx.fillStyle = `rgba(${ar},${ag},${ab},${Math.min(0.85, baseAlpha * 1.3)})`
-        const a0 = -Math.PI / 2
-        for (let k = 0; k < 3; k++) {
-          const ang = a0 + (k * Math.PI * 2) / 3
-          const vx = Math.cos(ang) * t.size * (k === 0 ? t.stretch : 1)
-          const vy = Math.sin(ang) * t.size
-          ctx.beginPath()
-          ctx.arc(vx, vy, 1.6 + hover * 1.1, 0, Math.PI * 2)
+        traceTriangle(ctx, sh.size, sh.stretch)
+        if (sh.style === 'solid') {
+          ctx.fillStyle = `rgba(${r},${g},${bl},${masterAlpha * 0.72})`
           ctx.fill()
+        } else if (sh.style === 'halftone') {
+          ctx.save()
+          ctx.clip()
+          drawHalftone(ctx, sh.size, `rgba(${r},${g},${bl},${masterAlpha * 0.9})`)
+          ctx.restore()
+          traceTriangle(ctx, sh.size, sh.stretch)
+          ctx.strokeStyle = `rgba(${r},${g},${bl},${masterAlpha * 0.92})`
+          ctx.lineWidth = 1.8
+          ctx.stroke()
+        } else if (sh.style === 'nested') {
+          ctx.strokeStyle = `rgba(${r},${g},${bl},${masterAlpha * 0.92})`
+          ctx.lineWidth = 1.8
+          ctx.stroke()
+          traceTriangle(ctx, sh.size * 0.5, sh.stretch)
+          ctx.fillStyle = `rgba(${echoCol[0]},${echoCol[1]},${echoCol[2]},${masterAlpha * 0.72})`
+          ctx.fill()
+        } else {
+          ctx.strokeStyle = `rgba(${r},${g},${bl},${masterAlpha * 0.95})`
+          ctx.lineWidth = 2
+          ctx.stroke()
         }
-      }
 
-      ctx.restore()
-      return hover
+        ctx.restore()
+      }
     }
 
-    const renderFrame = (time: number, animate: boolean) => {
+    const render = (now: number) => {
       ctx.clearRect(0, 0, width, height)
-      drawSubtleDotMatrix()
+      drawDotGrid()
+      drawAmbientTris()
 
-      if (animate) {
-        drawSlashes()
-      }
-
-      const accentedPts: { x: number; y: number; near: number }[] = []
-
-      for (let i = 0; i < triangles.length; i++) {
-        const t = triangles[i]
-        if (animate) {
-          t.x += t.vx
-          t.y += t.vy
-          t.angle += t.vAngle
-
-          const margin = t.size * 1.8
-          if (t.x < -margin) t.x = width + margin
-          if (t.x > width + margin) t.x = -margin
-          if (t.y < -margin) t.y = height + margin
-          if (t.y > height + margin) t.y = -margin
+      if (!reducedMotion) {
+        if (now >= nextAutoBurstAt) {
+          const [x, y] = pickEdgeOrigin()
+          spawnBurst(x, y, 0.9 + Math.random() * 0.25)
+          // Occasionally fire a paired twin reality-tear on the opposite wing
+          if (Math.random() < 0.35) {
+            spawnBurst(width - x, Math.min(height * 0.88, Math.max(height * 0.12, y + (Math.random() - 0.5) * 160)), 0.72)
+          }
+          nextAutoBurstAt = now + 2600 + Math.random() * 2200
         }
 
-        const near = drawTriangle(t, time, animate)
-        if (t.accented || near > 0.15) {
-          accentedPts.push({ x: t.x, y: t.y, near })
+        activeBursts = activeBursts.filter((b) => now - b.startTime < b.duration)
+        for (const b of activeBursts) {
+          drawBurst(b, now)
         }
       }
-
-      drawTriangleConnections(accentedPts)
     }
 
-    const tick = (time: number) => {
+    const tick = (now: number) => {
       if (!running || document.hidden) return
-      frameCount++
-      renderFrame(time, true)
+      render(now)
       rafId = window.requestAnimationFrame(tick)
     }
 
-    const onPointerMove = (e: PointerEvent) => {
-      pointerX = e.clientX
-      pointerY = e.clientY
+    // Trigger a sharp Spider-Verse glitch burst on background clicks
+    const onPointerDown = (e: PointerEvent) => {
+      if (reducedMotion) return
+      const target = e.target as HTMLElement | null
+      if (target && target.closest('a, button, input, textarea, [role="dialog"], [role="menu"]')) {
+        return
+      }
+      spawnBurst(e.clientX, e.clientY, 0.85)
     }
 
-    const onPointerLeave = () => {
-      pointerX = -9999
-      pointerY = -9999
+    // Also allow theme switches / custom events to trigger a crisp glitch burst
+    const onCustomGlitch = () => {
+      if (reducedMotion) return
+      const [x1, y1] = pickEdgeOrigin()
+      spawnBurst(x1, y1, 1.05)
+      spawnBurst(width - x1, height * 0.3 + Math.random() * height * 0.4, 0.8)
     }
 
     const onVisibilityChange = () => {
@@ -458,13 +443,19 @@ export function SignalField() {
         window.cancelAnimationFrame(rafId)
       } else {
         syncTheme()
+        nextAutoBurstAt = performance.now() + 900
         rafId = window.requestAnimationFrame(tick)
       }
     }
 
     const themeObserver = new MutationObserver(() => {
       syncTheme()
-      if (reducedMotion) renderFrame(0, false)
+      if (reducedMotion) {
+        render(0)
+      } else {
+        // Switching light/dark or accent triggers an authentic Spider-Verse dimension-shift burst
+        onCustomGlitch()
+      }
     })
     themeObserver.observe(document.documentElement, {
       attributes: true,
@@ -473,16 +464,18 @@ export function SignalField() {
 
     syncTheme()
     resize()
-    renderFrame(0, false)
+    render(performance.now())
 
     window.addEventListener('resize', resize, { passive: true })
-    if (!coarsePointer) {
-      window.addEventListener('pointermove', onPointerMove, { passive: true })
-      document.addEventListener('pointerleave', onPointerLeave)
-    }
+    window.addEventListener('pointerdown', onPointerDown, { passive: true })
+    window.addEventListener('portfolio:glitch', onCustomGlitch)
     document.addEventListener('visibilitychange', onVisibilityChange)
 
     if (!reducedMotion) {
+      // Fire a brief welcoming glitch burst right after load so users immediately see the effect!
+      const [ix, iy] = pickEdgeOrigin()
+      spawnBurst(ix, iy, 0.95)
+      nextAutoBurstAt = performance.now() + 2400
       rafId = window.requestAnimationFrame(tick)
     }
 
@@ -491,8 +484,8 @@ export function SignalField() {
       window.cancelAnimationFrame(rafId)
       themeObserver.disconnect()
       window.removeEventListener('resize', resize)
-      window.removeEventListener('pointermove', onPointerMove)
-      document.removeEventListener('pointerleave', onPointerLeave)
+      window.removeEventListener('pointerdown', onPointerDown)
+      window.removeEventListener('portfolio:glitch', onCustomGlitch)
       document.removeEventListener('visibilitychange', onVisibilityChange)
     }
   }, [])
