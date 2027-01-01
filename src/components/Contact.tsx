@@ -86,10 +86,10 @@ export function Contact() {
   }
 
   return (
-    <section id="contact" className="relative py-24 bg-zinc-50 dark:bg-zinc-950">
+    <section id="contact" className="relative py-24 bg-zinc-50/70 dark:bg-zinc-950/70">
       <div className="max-w-6xl mx-auto px-6">
         <SpotlightCard
-          spotlightColor="#FF6B2B"
+          spotlightColor="var(--color-accent)"
           intensity={0.11}
           borderGlow={0.42}
           spotlightSize={360}
@@ -97,14 +97,14 @@ export function Contact() {
           proximity={64}
           className="overflow-hidden bg-zinc-900 border border-zinc-800 rounded-3xl p-6 sm:p-10 md:p-16 reveal"
         >
-          {/* Signature ambient orange glows inside dark container */}
+          {/* Signature ambient accent glows inside dark container */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute -top-24 -right-24 w-80 h-80 rounded-full bg-accent/20 blur-3xl"
+            className="pointer-events-none absolute -top-24 -right-24 w-80 h-80 rounded-full bg-accent/20 blur-3xl animate-drift-slow"
           />
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute -bottom-20 -left-20 w-64 h-64 rounded-full bg-accent/10 blur-2xl"
+            className="pointer-events-none absolute -bottom-20 -left-20 w-64 h-64 rounded-full bg-accent/12 blur-2xl animate-drift-reverse"
           />
 
           <div className="relative z-10 grid md:grid-cols-2 gap-10 md:gap-12 items-start">

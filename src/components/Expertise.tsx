@@ -11,7 +11,7 @@ function ExpertiseIcon({ name, featured }: { name: ExpertiseItem['iconName']; fe
 
 export function Expertise() {
   return (
-    <section id="expertise" className="relative py-24 bg-zinc-50 dark:bg-zinc-900/40">
+    <section id="expertise" className="relative py-24 bg-zinc-50/70 dark:bg-zinc-900/35">
       <div className="max-w-6xl mx-auto px-6">
         <div className="mb-14 reveal">
           <p className="text-xs font-medium text-accent uppercase tracking-widest mb-3">
@@ -29,7 +29,7 @@ export function Expertise() {
               <SpotlightCard
                 key={item.id}
                 as="article"
-                spotlightColor={isFeatured ? '#FF8F5C' : '#FF6B2B'}
+                spotlightColor={isFeatured ? 'var(--color-accent-light)' : 'var(--color-accent)'}
                 intensity={isFeatured ? 0.16 : 0.08}
                 borderGlow={isFeatured ? 0.65 : 0.45}
                 spotlightSize={isFeatured ? 280 : 260}
@@ -38,14 +38,14 @@ export function Expertise() {
                 className={`card-h reveal d${idx + 1} p-8 rounded-2xl border flex flex-col ${
                   isFeatured
                     ? 'bg-zinc-900 dark:bg-zinc-800/95 border-zinc-800 dark:border-accent/40 hover:border-accent dark:hover:border-accent text-white dark:ring-1 dark:ring-accent/20'
-                    : 'bg-white dark:bg-zinc-900 border-zinc-100 dark:border-zinc-800 hover:border-accent text-zinc-900 dark:text-white'
+                    : 'bg-white/95 dark:bg-zinc-900/90 border-zinc-100 dark:border-zinc-800 hover:border-accent text-zinc-900 dark:text-white'
                 }`}
               >
                 <div
                   className={`w-12 h-12 rounded-xl flex items-center justify-center mb-6 ${
                     isFeatured
                       ? 'bg-zinc-800 dark:bg-accent/15'
-                      : 'bg-orange-50 dark:bg-zinc-800'
+                      : 'bg-[var(--theme-accent-soft)] dark:bg-zinc-800'
                   }`}
                 >
                   <ExpertiseIcon name={item.iconName} featured={isFeatured} />

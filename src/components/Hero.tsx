@@ -24,21 +24,21 @@ export function Hero() {
   return (
     <section
       id="hero"
-      className="relative min-h-[92vh] flex items-center pt-24 pb-16 overflow-hidden bg-white dark:bg-zinc-950"
+      className="relative min-h-[92vh] flex items-center pt-24 pb-16 overflow-hidden bg-white/60 dark:bg-zinc-950/65"
     >
-      {/* Subtle architectural dot backdrop */}
+      {/* Subtle drifting ambient glows reactive to the active theme accent */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute top-1/4 -right-12 w-96 h-96 rounded-full bg-accent/10 blur-3xl"
+        className="pointer-events-none absolute top-1/4 -right-12 w-96 h-96 rounded-full bg-accent/12 blur-3xl animate-drift-slow"
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute bottom-1/4 -left-10 w-64 h-64 rounded-full bg-zinc-200/50 dark:bg-zinc-800/40 blur-3xl"
+        className="pointer-events-none absolute bottom-1/4 -left-10 w-72 h-72 rounded-full bg-zinc-200/45 dark:bg-zinc-800/35 blur-3xl animate-drift-reverse"
       />
 
       <div className="relative z-10 max-w-6xl mx-auto px-6 w-full grid lg:grid-cols-[1.02fr_0.98fr] gap-12 lg:gap-10 items-center">
         <div className="min-w-0">
-          <p className="font-mono text-xs font-medium uppercase tracking-widest mb-4 [--rb-shiny-base:#C2410C] [--rb-shiny-shine:#7C2D12] dark:[--rb-shiny-base:#FF6B2B] dark:[--rb-shiny-shine:#FFD6C2]">
+          <p className="font-mono text-xs font-medium uppercase tracking-widest mb-4">
             <ShinyText
               text={PROFILE.heroEyebrow}
               color="var(--rb-shiny-base, #C2410C)"

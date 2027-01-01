@@ -3,10 +3,78 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-  --color-accent: #FF6B2B;
-  --color-accent-light: #FF8F5C;
+  --color-accent: var(--theme-accent);
+  --color-accent-light: var(--theme-accent-light);
   --font-display: 'PT Sans', system-ui, -apple-system, sans-serif;
   --font-sans: 'DM Sans', system-ui, -apple-system, sans-serif;
+}
+
+/* Default theme: Vermilion */
+:root,
+:root[data-accent='vermilion'] {
+  --theme-accent: #FF6B2B;
+  --theme-accent-light: #FF8F5C;
+  --theme-accent-soft: rgba(255, 107, 43, 0.09);
+  --theme-accent-border: rgba(255, 107, 43, 0.30);
+  --rb-shiny-base: #C2410C;
+  --rb-shiny-shine: #7C2D12;
+}
+
+.dark,
+.dark[data-accent='vermilion'] {
+  --rb-shiny-base: #FF6B2B;
+  --rb-shiny-shine: #FFD6C2;
+}
+
+/* Blueprint Cobalt */
+:root[data-accent='cobalt'] {
+  --theme-accent: #2563EB;
+  --theme-accent-light: #60A5FA;
+  --theme-accent-soft: rgba(37, 99, 235, 0.09);
+  --theme-accent-border: rgba(37, 99, 235, 0.30);
+  --rb-shiny-base: #1D4ED8;
+  --rb-shiny-shine: #1E3A8A;
+}
+
+.dark[data-accent='cobalt'] {
+  --theme-accent: #3B82F6;
+  --theme-accent-light: #93C5FD;
+  --rb-shiny-base: #60A5FA;
+  --rb-shiny-shine: #DBEAFE;
+}
+
+/* Terminal Emerald */
+:root[data-accent='emerald'] {
+  --theme-accent: #059669;
+  --theme-accent-light: #34D399;
+  --theme-accent-soft: rgba(5, 150, 105, 0.09);
+  --theme-accent-border: rgba(5, 150, 105, 0.30);
+  --rb-shiny-base: #047857;
+  --rb-shiny-shine: #064E3B;
+}
+
+.dark[data-accent='emerald'] {
+  --theme-accent: #10B981;
+  --theme-accent-light: #6EE7B7;
+  --rb-shiny-base: #34D399;
+  --rb-shiny-shine: #D1FAE5;
+}
+
+/* Signal Amber */
+:root[data-accent='amber'] {
+  --theme-accent: #D97706;
+  --theme-accent-light: #FBBF24;
+  --theme-accent-soft: rgba(217, 119, 6, 0.10);
+  --theme-accent-border: rgba(217, 119, 6, 0.32);
+  --rb-shiny-base: #B45309;
+  --rb-shiny-shine: #78350F;
+}
+
+.dark[data-accent='amber'] {
+  --theme-accent: #F59E0B;
+  --theme-accent-light: #FCD34D;
+  --rb-shiny-base: #FBBF24;
+  --rb-shiny-shine: #FEF3C7;
 }
 
 @layer base {
@@ -29,7 +97,7 @@
     inset: 0;
     pointer-events: none;
     z-index: 0;
-    opacity: 0.35;
+    opacity: 0.28;
     background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.05'/%3E%3C/svg%3E");
   }
 
@@ -54,7 +122,7 @@
   }
 
   ::selection {
-    background: color-mix(in srgb, #FF6B2B 20%, transparent);
+    background: color-mix(in srgb, var(--color-accent) 22%, transparent);
     color: inherit;
   }
 
@@ -64,7 +132,6 @@
   }
 }
 
-/* Signature editorial utility classes adapted from reference design */
 .font-display {
   font-family: var(--font-display);
 }
@@ -129,6 +196,24 @@
   transform: translateX(120%) skewX(-20deg);
 }
 
+/* Ambient orb drift animation */
+@keyframes driftSlow {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(-18px, 14px, 0) scale(1.06);
+  }
+}
+
+.animate-drift-slow {
+  animation: driftSlow 14s ease-in-out infinite;
+}
+
+.animate-drift-reverse {
+  animation: driftSlow 18s ease-in-out infinite reverse;
+}
+
 /* Scroll reveal animation */
 .reveal {
   opacity: 0;
@@ -160,13 +245,15 @@
   .card-h,
   .card-h:hover,
   .shimmer::after,
-  .nl::after {
+  .nl::after,
+  .animate-drift-slow,
+  .animate-drift-reverse {
     transition: none;
     transform: none;
+    animation: none;
   }
 }
 
-/* Modal entrance animation */
 @keyframes modalIn {
   from {
     opacity: 0;

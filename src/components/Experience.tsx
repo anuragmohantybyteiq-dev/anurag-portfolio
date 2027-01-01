@@ -19,7 +19,7 @@ function parseMetricValue(raw: string): {
 
 export function Experience() {
   return (
-    <section id="experience" className="relative py-24 bg-zinc-50 dark:bg-zinc-900/40">
+    <section id="experience" className="relative py-24 bg-zinc-50/70 dark:bg-zinc-900/35">
       <div className="max-w-6xl mx-auto px-6">
         <div className="mb-14 reveal">
           <p className="text-xs font-medium text-accent uppercase tracking-widest mb-3">
@@ -53,7 +53,7 @@ export function Experience() {
                     {item.role}
                   </h3>
                   {item.isCurrent && (
-                    <span className="text-xs font-medium px-2.5 py-0.5 rounded-full bg-orange-50 dark:bg-accent/15 text-accent border border-orange-200 dark:border-accent/30">
+                    <span className="text-xs font-medium px-2.5 py-0.5 rounded-full bg-[var(--theme-accent-soft)] dark:bg-accent/15 text-accent border-[var(--theme-accent-border)] dark:border-accent/30 border">
                       Current
                     </span>
                   )}

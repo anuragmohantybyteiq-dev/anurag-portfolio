@@ -58,7 +58,7 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
 
           <div className="p-6 sm:p-9 pb-10">
             <div className="flex flex-wrap items-center gap-2 mb-3">
-              <span className="text-xs font-medium px-2.5 py-1 rounded-full bg-orange-50 dark:bg-accent/15 text-accent border border-orange-200 dark:border-accent/30">
+              <span className="text-xs font-medium px-2.5 py-1 rounded-full bg-[var(--theme-accent-soft)] dark:bg-accent/15 text-accent border border-[var(--theme-accent-border)] dark:border-accent/30">
                 {project.category}
               </span>
               {project.context && (

@@ -44,6 +44,12 @@
           if (stored === 'dark' || (!stored && prefersDark)) {
             document.documentElement.classList.add('dark');
           }
+          var accent = localStorage.getItem('accent-theme');
+          if (accent === 'vermilion' || accent === 'cobalt' || accent === 'emerald' || accent === 'amber') {
+            document.documentElement.setAttribute('data-accent', accent);
+          } else {
+            document.documentElement.setAttribute('data-accent', 'vermilion');
+          }
         } catch (e) {}
       })();
     </script>

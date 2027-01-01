@@ -18,7 +18,7 @@ function ProjectTag({ label, primary }: { label: string; primary?: boolean }) {
     <span
       className={`text-xs font-medium px-2.5 py-1 rounded-full border ${
         primary
-          ? 'bg-orange-50 dark:bg-accent/15 text-accent border-orange-200 dark:border-accent/30'
+          ? 'bg-[var(--theme-accent-soft)] dark:bg-accent/15 text-accent border-[var(--theme-accent-border)] dark:border-accent/30'
           : 'bg-zinc-200/70 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300 border-zinc-200 dark:border-zinc-700'
       }`}
     >
@@ -38,7 +38,7 @@ export function Projects({ onSelectProject }: ProjectsProps) {
   const showAsymmetricLayout = selectedCategory === 'All' && filtered.length === 5
 
   return (
-    <section id="work" className="relative py-24 bg-white dark:bg-zinc-950">
+    <section id="work" className="relative py-24 bg-white/65 dark:bg-zinc-950/70">
       <div className="max-w-6xl mx-auto px-6">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10 reveal">
           <div>
@@ -85,7 +85,7 @@ export function Projects({ onSelectProject }: ProjectsProps) {
               <SpotlightCard
                 as="article"
                 id={`project-card-${filtered[0].id}`}
-                spotlightColor="#FF6B2B"
+                spotlightColor="var(--color-accent)"
                 intensity={0.07}
                 borderGlow={0.35}
                 spotlightSize={320}
@@ -146,7 +146,7 @@ export function Projects({ onSelectProject }: ProjectsProps) {
                   key={project.id}
                   as="article"
                   id={`project-card-${project.id}`}
-                  spotlightColor="#FF6B2B"
+                  spotlightColor="var(--color-accent)"
                   intensity={0.07}
                   borderGlow={0.35}
                   spotlightSize={280}
@@ -197,7 +197,7 @@ export function Projects({ onSelectProject }: ProjectsProps) {
                   key={project.id}
                   as="article"
                   id={`project-card-${project.id}`}
-                  spotlightColor="#FF6B2B"
+                  spotlightColor="var(--color-accent)"
                   intensity={0.07}
                   borderGlow={0.35}
                   spotlightSize={280}
@@ -255,7 +255,7 @@ export function Projects({ onSelectProject }: ProjectsProps) {
                 key={project.id}
                 as="article"
                 id={`project-card-${project.id}`}
-                spotlightColor="#FF6B2B"
+                spotlightColor="var(--color-accent)"
                 intensity={0.07}
                 borderGlow={0.35}
                 spotlightSize={280}
