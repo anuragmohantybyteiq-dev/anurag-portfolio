@@ -109,7 +109,7 @@ export function Contact() {
 
           <div className="relative z-10 grid md:grid-cols-2 gap-10 md:gap-12 items-start">
             <div className="min-w-0">
-              <p className="text-xs font-medium text-accent uppercase tracking-widest mb-3">
+              <p className="font-mono text-xs font-medium text-accent uppercase tracking-widest mb-3">
                 Get In Touch
               </p>
               <h2 className="font-display font-bold text-3xl sm:text-4xl md:text-5xl leading-tight tracking-tight text-white">

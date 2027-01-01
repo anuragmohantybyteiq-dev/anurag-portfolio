@@ -316,7 +316,7 @@ export function SignalField() {
       // Envelope snaps instantly in, stutters hard, then slices out
       const envelope = progress < 0.75 ? 1 : 1 - (progress - 0.75) / 0.25
       const stepFlicker = hash(step * 13.7 + b.cx) > 0.16 ? 1 : 0.45
-      const masterAlpha = envelope * stepFlicker * (isDark ? 0.95 : 0.78)
+      const masterAlpha = envelope * stepFlicker * (isDark ? 0.95 : 0.62)
 
       // 1. Razor-sharp horizontal chromatic tear slices (classic ATSV glitch bands)
       for (let i = 0; i < b.slices.length; i++) {
@@ -326,7 +326,7 @@ export function SignalField() {
         const jx = (hash(step * 3.1 + i * 11.7) - 0.5) * 44
         const jy = (hash(step * 5.9 + i * 2.3) - 0.5) * 14
         const [r, g, bl] = rgbForRole(s.colorRole)
-        ctx.fillStyle = `rgba(${r},${g},${bl},${masterAlpha * 0.55})`
+        ctx.fillStyle = `rgba(${r},${g},${bl},${masterAlpha * (isDark ? 0.55 : 0.45)})`
         ctx.fillRect(b.cx + s.offsetX + jx - s.w * 0.5, b.cy + s.oy + jy, s.w, s.h)
       }
 
@@ -362,7 +362,7 @@ export function SignalField() {
 
         traceTriangle(ctx, sh.size, sh.stretch)
         if (sh.style === 'solid') {
-          ctx.fillStyle = `rgba(${r},${g},${bl},${masterAlpha * 0.72})`
+          ctx.fillStyle = `rgba(${r},${g},${bl},${masterAlpha * (isDark ? 0.72 : 0.54)})`
           ctx.fill()
         } else if (sh.style === 'halftone') {
           ctx.save()

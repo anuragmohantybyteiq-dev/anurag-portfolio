@@ -51,7 +51,7 @@ export function Hero() {
             />
           </p>
 
-          <h1 className="font-display font-bold text-4xl sm:text-5xl md:text-6xl leading-[1.06] tracking-tight text-zinc-900 dark:text-white">
+          <h1 className="font-display font-bold text-4xl sm:text-5xl md:text-[3.1rem] xl:text-[3.35rem] leading-[1.06] tracking-tight text-zinc-900 dark:text-white text-balance">
             <BlurText
               as="span"
               text="Backend systems that"
@@ -76,7 +76,7 @@ export function Hero() {
               stepDuration={0.3}
               blur={5}
               distance={12}
-              className="block text-accent"
+              className="block text-[var(--rb-shiny-base)]"
             />
           </h1>
 

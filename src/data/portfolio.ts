@@ -1,10 +1,3 @@
-import heroSystemsImg from '../assets/hero-systems.jpg'
-import projectAiimsImg from '../assets/project-aiims.jpg'
-import projectWeighbridgeImg from '../assets/project-weighbridge.jpg'
-import projectHealthcareImg from '../assets/project-healthcare.jpg'
-import projectEcommerceImg from '../assets/project-ecommerce.jpg'
-import projectHospitalImg from '../assets/project-hospital.jpg'
-
 export const PROFILE = {
   name: 'Anurag Mohanty',
   shortName: 'anurag',
@@ -18,9 +11,6 @@ export const PROFILE = {
   githubUrl: 'https://github.com/anuragmohantybyteiq-dev',
   githubDisplay: 'github.com/anuragmohantybyteiq-dev',
   resumeUrl: `${import.meta.env.BASE_URL}Anurag_Mohanty_Resume.pdf`,
-  heroImage: heroSystemsImg,
-  heroImageAlt:
-    'Minimalist modular sculpture of frosted glass, ceramic, and anodized aluminum representing distributed backend architecture',
   heroEyebrow: 'SENIOR PRODUCT ENGINEER · BHUBANESWAR, INDIA',
   heroHeadlinePrefix: "Hi, I'm",
   heroHeadlineName: 'Anurag Mohanty',
@@ -93,8 +83,6 @@ export interface ProjectItem {
   subtitle: string
   category: Exclude<ProjectCategory, 'All'>
   tags: [string, ...string[]]
-  image: string
-  imageAlt: string
   summary: string
   details: string[]
   stack: string[]
@@ -118,9 +106,6 @@ export const PROJECTS: ProjectItem[] = [
     subtitle: 'Enterprise recruitment backend & dynamic form builder engine',
     category: 'Enterprise & Microservices',
     tags: ['Enterprise Backend', 'Spring Boot', 'RBAC'],
-    image: projectAiimsImg,
-    imageAlt:
-      'Structured matte cotton index cards, frosted acrylic dividers, and dark aluminum tray representing multi-tier recruitment workflows',
     summary:
       'Architected the end-to-end recruitment backend using Java & Spring Boot, enabling administrators to configure custom multi-tier candidate application forms and manage secure multi-role evaluation pipelines.',
     context: 'ByteIQ Analytics · 2026',
@@ -144,9 +129,6 @@ export const PROJECTS: ProjectItem[] = [
     subtitle: 'Real-time vehicle weight capture & computer vision pipeline',
     category: 'AI & Event-Driven',
     tags: ['Event-Driven', 'Apache Kafka'],
-    image: projectWeighbridgeImg,
-    imageAlt:
-      'Minimalist automated logistics weighbridge gantry with dark charcoal steel frame and subtle orange optical sensor',
     summary:
       'Automated vehicle weight capture backend processing real-time telemetry with Java microservices, Kafka event streaming, and AI APIs for license plate recognition.',
     architectureFlow: [
@@ -167,9 +149,6 @@ export const PROJECTS: ProjectItem[] = [
     subtitle: 'HIPAA-aligned clinical APIs with LLM-generated intake summaries',
     category: 'Healthcare & Security',
     tags: ['Healthcare', 'LLM APIs'],
-    image: projectHealthcareImg,
-    imageAlt:
-      'Frosted glass layers, minimal dark zinc frame, and sculptural white wave symbolizing calm clinical telemetry',
     summary:
       'HIPAA-aligned RESTful APIs for patient management, scheduling, and health records, integrated with LLM APIs for automated patient intake summaries.',
     architectureFlow: [
@@ -190,9 +169,6 @@ export const PROJECTS: ProjectItem[] = [
     subtitle: 'Microservices commerce backend with Redis session caching',
     category: 'Enterprise & Microservices',
     tags: ['Microservices', 'Redis'],
-    image: projectEcommerceImg,
-    imageAlt:
-      'Minimal matte neutral packaging boxes and dark ceramic vessel with an orange woven ribbon tag',
     summary:
       'Engineered product catalog, cart, and order management microservices backed by Redis caching for resilient session state and high availability.',
     architectureFlow: [
@@ -213,9 +189,6 @@ export const PROJECTS: ProjectItem[] = [
     subtitle: 'JWT & RBAC security architecture for hospital departments',
     category: 'Healthcare & Security',
     tags: ['Security', 'Spring Security'],
-    image: projectHospitalImg,
-    imageAlt:
-      'Sunlit contemporary hospital corridor with matte dark steel frames and a single orange wayfinding strip',
     summary:
       'Designed role-based access control using Spring Security and JWT, reliably supporting 500+ concurrent users across hospital departments.',
     metric: '500+ concurrent users',

@@ -14,7 +14,7 @@ export function Expertise() {
     <section id="expertise" className="relative py-24 bg-zinc-50/55 dark:bg-zinc-900/30">
       <div className="max-w-6xl mx-auto px-6">
         <div className="mb-14 reveal">
-          <p className="text-xs font-medium text-accent uppercase tracking-widest mb-3">
+          <p className="font-mono text-xs font-medium text-[var(--rb-shiny-base)] uppercase tracking-widest mb-3">
             Core Expertise
           </p>
           <h2 className="font-display font-bold text-4xl md:text-5xl leading-tight tracking-tight text-zinc-900 dark:text-white">

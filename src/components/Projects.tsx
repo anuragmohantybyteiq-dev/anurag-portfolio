@@ -42,7 +42,7 @@ export function Projects({ onSelectProject }: ProjectsProps) {
       <div className="max-w-6xl mx-auto px-6">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10 reveal">
           <div>
-            <p className="font-mono text-xs font-medium text-accent uppercase tracking-widest mb-3">
+            <p className="font-mono text-xs font-medium text-[var(--rb-shiny-base)] uppercase tracking-widest mb-3">
               Systems &amp; Blueprints
             </p>
             <h2 className="font-display font-bold text-4xl md:text-5xl leading-tight tracking-tight text-zinc-900 dark:text-white">
