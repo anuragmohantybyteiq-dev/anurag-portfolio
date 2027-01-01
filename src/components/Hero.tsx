@@ -36,7 +36,7 @@ export function Hero() {
         className="pointer-events-none absolute bottom-1/4 -left-10 w-64 h-64 rounded-full bg-zinc-200/50 dark:bg-zinc-800/40 blur-3xl"
       />
 
-      <div className="relative z-10 max-w-6xl mx-auto px-6 w-full grid lg:grid-cols-[1.08fr_0.92fr] gap-12 lg:gap-12 items-center">
+      <div className="relative z-10 max-w-6xl mx-auto px-6 w-full grid lg:grid-cols-[1.02fr_0.98fr] gap-12 lg:gap-10 items-center">
         <div className="min-w-0">
           <p className="font-mono text-xs font-medium uppercase tracking-widest mb-4 [--rb-shiny-base:#C2410C] [--rb-shiny-shine:#7C2D12] dark:[--rb-shiny-base:#FF6B2B] dark:[--rb-shiny-shine:#FFD6C2]">
             <ShinyText
@@ -85,8 +85,8 @@ export function Hero() {
               Anurag Mohanty
             </strong>{' '}
             — Senior Product Engineer architecting scalable Java &amp; Spring Boot
-            microservices, Apache Kafka event streams, Redis caching, and applied
-            AI workflows.
+            microservices, Apache Kafka event streams, and Redis caching—paired
+            with modern AI tools &amp; MCP to stay current and ship at today&apos;s pace.
           </p>
 
           <div className="mt-8 flex flex-wrap items-center gap-3.5">

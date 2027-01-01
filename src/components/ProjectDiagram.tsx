@@ -93,11 +93,15 @@ export function ProjectDiagram({ project, variant = 'card' }: ProjectDiagramProp
       />
 
       {/* Header bar */}
-      <div className="relative z-10 flex items-center justify-between gap-2">
+      <div
+        className={`relative z-10 flex items-center justify-between gap-2 ${
+          isModal ? 'pr-12' : ''
+        }`}
+      >
         <span className="font-mono text-[10px] font-medium tracking-wider uppercase text-zinc-500 dark:text-zinc-400">
           {diagram.badge}
         </span>
-        <span className="font-mono text-[10px] text-accent font-medium">
+        <span className="font-mono text-[10px] text-accent font-medium shrink-0">
           ● LIVE SPEC
         </span>
       </div>
@@ -159,7 +163,7 @@ export function ProjectDiagram({ project, variant = 'card' }: ProjectDiagramProp
 
       {/* Footer spec line */}
       <div className="relative z-10 pt-3 border-t border-zinc-200/70 dark:border-zinc-800/80">
-        <p className="font-mono text-[10px] text-zinc-500 dark:text-zinc-400 truncate">
+        <p className="font-mono text-[10px] leading-relaxed text-zinc-500 dark:text-zinc-400">
           {diagram.footer}
         </p>
       </div>

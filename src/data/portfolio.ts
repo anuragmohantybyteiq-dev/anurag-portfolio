@@ -29,7 +29,7 @@ export const PROFILE = {
   heroBadge: '4+ yrs · Backend & AI',
   summaryParagraphs: [
     'Software Engineer with 4 years of experience designing high-availability backend applications using Java, Spring Boot, and microservices. My focus is building resilient APIs, clean service boundaries, and databases that stay fast under production load.',
-    'Beyond core distributed systems and Apache Kafka event-driven architectures, I integrate LLM APIs and Spring AI into practical workflows—and use AI engineering tools like Cursor and GitHub Copilot to tighten delivery cycles without compromising code quality.',
+    'Beyond core distributed systems and Apache Kafka event-driven architectures, I integrate LLM APIs and Spring AI into production services. I actively adopt modern AI tools and ecosystems—including MCP (Model Context Protocol), Cursor, and GitHub Copilot—to keep pace with a fast-moving industry and deliver faster without compromising code quality.',
   ],
 } as const
 
@@ -75,8 +75,8 @@ export const EXPERTISE: ExpertiseItem[] = [
     id: 'ai-security',
     title: 'Applied AI & Security',
     description:
-      'Production LLM integrations via OpenAI, Gemini, and Spring AI—paired with JWT authentication, RBAC, and PCI/HIPAA-aligned data pipelines.',
-    highlights: ['Spring AI & LLM APIs', 'JWT & RBAC Security', 'PCI / HIPAA Aligned'],
+      'Production LLM integrations via OpenAI, Gemini, and Spring AI, alongside modern AI tools and MCP workflows—paired with JWT authentication, RBAC, and PCI/HIPAA-aligned pipelines.',
+    highlights: ['Spring AI & MCP', 'AI Tooling & LLMs', 'JWT & RBAC Security'],
     iconName: 'shield',
   },
 ]
@@ -324,7 +324,15 @@ export const SKILL_GROUPS: SkillGroup[] = [
   },
   {
     category: 'AI Tools & Integration',
-    skills: ['OpenAI API', 'Gemini API', 'Prompt Engineering', 'GitHub Copilot', 'Cursor IDE', 'ChatGPT / Claude'],
+    skills: [
+      'MCP (Model Context Protocol)',
+      'OpenAI API',
+      'Gemini API',
+      'Prompt Engineering',
+      'GitHub Copilot',
+      'Cursor IDE',
+      'ChatGPT / Claude',
+    ],
   },
   {
     category: 'Tools & Practices',

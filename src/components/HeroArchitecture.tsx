@@ -28,7 +28,7 @@ const ARCH_NODES: ArchNode[] = [
     label: 'REST API Gateway',
     sublabel: '20+ production APIs',
     tag: 'ENTRY',
-    x: 100,
+    x: 112,
     y: 52,
     metric: '20+ REST APIs',
     detail: 'API contracts & inter-service communication across product & data teams.',
@@ -37,9 +37,9 @@ const ARCH_NODES: ArchNode[] = [
   {
     id: 'auth',
     label: 'Security / RBAC',
-    sublabel: 'Spring Security + JWT',
+    sublabel: 'Spring Security · JWT',
     tag: 'AUTH',
-    x: 340,
+    x: 348,
     y: 52,
     metric: '500+ concurrent',
     detail: 'Stateless JWT & department-level RBAC (Jyotsna HMS, AIIMS Recruitment).',
@@ -48,10 +48,10 @@ const ARCH_NODES: ArchNode[] = [
   {
     id: 'service',
     label: 'Spring Boot Core',
-    sublabel: 'Java 8+ Microservices',
+    sublabel: 'Java 8+ services',
     tag: 'CORE',
-    x: 220,
-    y: 162,
+    x: 230,
+    y: 158,
     metric: '60% less downtime',
     detail: 'Monolith-to-SOA migration & reusable Spring Boot shared libraries.',
     icon: 'service',
@@ -61,8 +61,8 @@ const ARCH_NODES: ArchNode[] = [
     label: 'Redis Cache',
     sublabel: 'Sessions & hot state',
     tag: 'CACHE',
-    x: 92,
-    y: 274,
+    x: 78,
+    y: 266,
     metric: '30% lower latency',
     detail: 'Caching strategies serving 5,000+ daily active sessions (MOHS10, Lync Organic).',
     icon: 'redis',
@@ -72,8 +72,8 @@ const ARCH_NODES: ArchNode[] = [
     label: 'Apache Kafka',
     sublabel: 'Event streaming bus',
     tag: 'STREAM',
-    x: 220,
-    y: 274,
+    x: 230,
+    y: 266,
     metric: 'Real-time events',
     detail: 'Decoupled telemetry ingestion for AI Weighbridge weight capture pipeline.',
     icon: 'kafka',
@@ -81,12 +81,12 @@ const ARCH_NODES: ArchNode[] = [
   {
     id: 'ai',
     label: 'Spring AI / LLMs',
-    sublabel: 'OpenAI · Gemini · CV',
+    sublabel: 'OpenAI · Gemini · MCP',
     tag: 'AI',
-    x: 348,
-    y: 274,
-    metric: 'Automated workflows',
-    detail: 'Query enrichment, patient intake summaries, & license plate classification.',
+    x: 382,
+    y: 266,
+    metric: 'AI & MCP workflows',
+    detail: 'Query enrichment, patient intake summaries, CV classification, & MCP-enabled AI tooling.',
     icon: 'ai',
   },
   {
@@ -94,8 +94,8 @@ const ARCH_NODES: ArchNode[] = [
     label: 'MySQL / PostgreSQL',
     sublabel: 'Indexed & tuned JPA',
     tag: 'DATA',
-    x: 220,
-    y: 356,
+    x: 230,
+    y: 362,
     metric: '35% faster queries',
     detail: 'Connection pool tuning, indexing, and Hibernate N+1 query elimination.',
     icon: 'db',
@@ -168,17 +168,22 @@ export function HeroArchitecture() {
     setTracing(true)
   }
 
+  const handleSelectNode = (id: string) => {
+    setTracing(false)
+    setTraceStep(-1)
+    setSelectedId(id)
+  }
+
   const nodeMap = new Map(ARCH_NODES.map((n) => [n.id, n]))
 
   return (
-    <div className="relative w-full max-w-[460px] rounded-3xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50/90 dark:bg-zinc-900/80 backdrop-blur-sm overflow-hidden shadow-sm">
+    <div className="relative w-full max-w-[500px] rounded-3xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50/90 dark:bg-zinc-900/80 backdrop-blur-sm overflow-hidden shadow-sm">
       {/* Subtle architectural blueprint dot grid */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 opacity-[0.45] dark:opacity-[0.22]"
         style={{
-          backgroundImage:
-            'radial-gradient(circle, currentColor 1px, transparent 1px)',
+          backgroundImage: 'radial-gradient(circle, currentColor 1px, transparent 1px)',
           backgroundSize: '20px 20px',
           color: '#a1a1aa',
         }}
@@ -205,10 +210,10 @@ export function HeroArchitecture() {
         </button>
       </div>
 
-      {/* Interactive SVG edges + clickable HTML nodes */}
-      <div className="relative z-10 w-full aspect-[440/392]">
+      {/* Desktop / tablet (sm+): Interactive SVG edges + spaced positioned nodes */}
+      <div className="hidden sm:block relative z-10 w-full aspect-[460/412]">
         <svg
-          viewBox="0 0 440 392"
+          viewBox="0 0 460 412"
           aria-hidden="true"
           className="absolute inset-0 w-full h-full pointer-events-none"
         >
@@ -255,25 +260,21 @@ export function HeroArchitecture() {
 
         {ARCH_NODES.map((node) => {
           const isSelected = selectedId === node.id
-          const leftPct = (node.x / 440) * 100
-          const topPct = (node.y / 392) * 100
+          const leftPct = (node.x / 460) * 100
+          const topPct = (node.y / 412) * 100
 
           return (
             <button
               key={node.id}
               type="button"
-              onClick={() => {
-                setTracing(false)
-                setTraceStep(-1)
-                setSelectedId(node.id)
-              }}
+              onClick={() => handleSelectNode(node.id)}
               style={{
                 left: `${leftPct}%`,
                 top: `${topPct}%`,
               }}
-              className={`absolute -translate-x-1/2 -translate-y-1/2 text-left rounded-xl px-2.5 py-2 border transition-all duration-200 cursor-pointer w-[124px] sm:w-[132px] ${
+              className={`absolute -translate-x-1/2 -translate-y-1/2 text-left rounded-xl px-2.5 py-2 border transition-all duration-200 cursor-pointer w-[134px] ${
                 isSelected
-                  ? 'bg-zinc-900 dark:bg-zinc-950 border-accent text-white shadow-lg shadow-accent/15 scale-[1.03] z-20'
+                  ? 'bg-zinc-900 dark:bg-zinc-950 border-accent text-white shadow-lg shadow-accent/15 scale-[1.02] z-20'
                   : 'bg-white/95 dark:bg-zinc-900/95 border-zinc-200 dark:border-zinc-700/80 text-zinc-900 dark:text-zinc-100 hover:border-accent/70 z-10'
               }`}
             >
@@ -287,16 +288,187 @@ export function HeroArchitecture() {
                   {node.tag}
                 </span>
               </div>
-              <p className="font-display font-bold text-[11px] leading-tight truncate">
+              <p className="font-display font-bold text-[11px] leading-tight whitespace-nowrap truncate">
                 {node.label}
               </p>
               <p
-                className={`text-[10px] leading-tight truncate mt-0.5 ${
+                className={`text-[10px] leading-tight whitespace-nowrap truncate mt-0.5 ${
                   isSelected ? 'text-zinc-300' : 'text-zinc-500 dark:text-zinc-400'
                 }`}
               >
                 {node.sublabel}
               </p>
+            </button>
+          )
+        })}
+      </div>
+
+      {/* Mobile (< sm): Zero-overlap structured topology layout */}
+      <div className="sm:hidden relative z-10 p-3.5 space-y-2.5">
+        <div className="grid grid-cols-2 gap-2.5">
+          {ARCH_NODES.slice(0, 2).map((node) => {
+            const isSelected = selectedId === node.id
+            return (
+              <button
+                key={node.id}
+                type="button"
+                onClick={() => handleSelectNode(node.id)}
+                className={`text-left rounded-xl px-3 py-2.5 border transition-colors cursor-pointer min-w-0 ${
+                  isSelected
+                    ? 'bg-zinc-900 dark:bg-zinc-950 border-accent text-white shadow-sm'
+                    : 'bg-white/95 dark:bg-zinc-900/95 border-zinc-200 dark:border-zinc-700/80 text-zinc-900 dark:text-zinc-100'
+                }`}
+              >
+                <div className="flex items-center justify-between gap-1 mb-1">
+                  <NodeIcon type={node.icon} active={isSelected} />
+                  <span
+                    className={`font-mono text-[9px] tracking-wider uppercase ${
+                      isSelected ? 'text-accent-light' : 'text-zinc-400 dark:text-zinc-500'
+                    }`}
+                  >
+                    {node.tag}
+                  </span>
+                </div>
+                <p className="font-display font-bold text-xs leading-snug">{node.label}</p>
+                <p
+                  className={`text-[10px] leading-snug mt-0.5 ${
+                    isSelected ? 'text-zinc-300' : 'text-zinc-500 dark:text-zinc-400'
+                  }`}
+                >
+                  {node.sublabel}
+                </p>
+              </button>
+            )
+          })}
+        </div>
+
+        {/* Connector line */}
+        <div aria-hidden="true" className="flex justify-center">
+          <span className="w-px h-2.5 bg-zinc-300 dark:bg-zinc-700" />
+        </div>
+
+        {/* Spring Boot Core */}
+        {[ARCH_NODES[2]].map((node) => {
+          const isSelected = selectedId === node.id
+          return (
+            <button
+              key={node.id}
+              type="button"
+              onClick={() => handleSelectNode(node.id)}
+              className={`w-full text-left rounded-xl px-3.5 py-2.5 border transition-colors cursor-pointer ${
+                isSelected
+                  ? 'bg-zinc-900 dark:bg-zinc-950 border-accent text-white shadow-sm'
+                  : 'bg-white/95 dark:bg-zinc-900/95 border-zinc-200 dark:border-zinc-700/80 text-zinc-900 dark:text-zinc-100'
+              }`}
+            >
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2 min-w-0">
+                  <NodeIcon type={node.icon} active={isSelected} />
+                  <p className="font-display font-bold text-xs leading-snug">{node.label}</p>
+                  <span
+                    className={`text-[10px] leading-snug ${
+                      isSelected ? 'text-zinc-300' : 'text-zinc-500 dark:text-zinc-400'
+                    }`}
+                  >
+                    · {node.sublabel}
+                  </span>
+                </div>
+                <span
+                  className={`font-mono text-[9px] tracking-wider uppercase shrink-0 ${
+                    isSelected ? 'text-accent-light' : 'text-zinc-400 dark:text-zinc-500'
+                  }`}
+                >
+                  {node.tag}
+                </span>
+              </div>
+            </button>
+          )
+        })}
+
+        <div aria-hidden="true" className="flex justify-center">
+          <span className="w-px h-2.5 bg-zinc-300 dark:bg-zinc-700" />
+        </div>
+
+        {/* Redis, Kafka, AI stacked cleanly with full-width readability */}
+        <div className="grid grid-cols-1 gap-2">
+          {ARCH_NODES.slice(3, 6).map((node) => {
+            const isSelected = selectedId === node.id
+            return (
+              <button
+                key={node.id}
+                type="button"
+                onClick={() => handleSelectNode(node.id)}
+                className={`w-full text-left rounded-xl px-3.5 py-2 border transition-colors cursor-pointer ${
+                  isSelected
+                    ? 'bg-zinc-900 dark:bg-zinc-950 border-accent text-white shadow-sm'
+                    : 'bg-white/95 dark:bg-zinc-900/95 border-zinc-200 dark:border-zinc-700/80 text-zinc-900 dark:text-zinc-100'
+                }`}
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <NodeIcon type={node.icon} active={isSelected} />
+                    <div className="min-w-0">
+                      <p className="font-display font-bold text-xs leading-snug">{node.label}</p>
+                      <p
+                        className={`text-[10px] leading-snug ${
+                          isSelected ? 'text-zinc-300' : 'text-zinc-500 dark:text-zinc-400'
+                        }`}
+                      >
+                        {node.sublabel}
+                      </p>
+                    </div>
+                  </div>
+                  <span
+                    className={`font-mono text-[9px] tracking-wider uppercase shrink-0 ${
+                      isSelected ? 'text-accent-light' : 'text-zinc-400 dark:text-zinc-500'
+                    }`}
+                  >
+                    {node.tag}
+                  </span>
+                </div>
+              </button>
+            )
+          })}
+        </div>
+
+        <div aria-hidden="true" className="flex justify-center">
+          <span className="w-px h-2.5 bg-zinc-300 dark:bg-zinc-700" />
+        </div>
+
+        {/* MySQL / PostgreSQL */}
+        {[ARCH_NODES[6]].map((node) => {
+          const isSelected = selectedId === node.id
+          return (
+            <button
+              key={node.id}
+              type="button"
+              onClick={() => handleSelectNode(node.id)}
+              className={`w-full text-left rounded-xl px-3.5 py-2.5 border transition-colors cursor-pointer ${
+                isSelected
+                  ? 'bg-zinc-900 dark:bg-zinc-950 border-accent text-white shadow-sm'
+                  : 'bg-white/95 dark:bg-zinc-900/95 border-zinc-200 dark:border-zinc-700/80 text-zinc-900 dark:text-zinc-100'
+              }`}
+            >
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2 min-w-0">
+                  <NodeIcon type={node.icon} active={isSelected} />
+                  <p className="font-display font-bold text-xs leading-snug">{node.label}</p>
+                  <span
+                    className={`text-[10px] leading-snug ${
+                      isSelected ? 'text-zinc-300' : 'text-zinc-500 dark:text-zinc-400'
+                    }`}
+                  >
+                    · {node.sublabel}
+                  </span>
+                </div>
+                <span
+                  className={`font-mono text-[9px] tracking-wider uppercase shrink-0 ${
+                    isSelected ? 'text-accent-light' : 'text-zinc-400 dark:text-zinc-500'
+                  }`}
+                >
+                  {node.tag}
+                </span>
+              </div>
             </button>
           )
         })}
